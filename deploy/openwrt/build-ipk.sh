@@ -86,6 +86,8 @@ EOF
 }
 
 build_one "${DIST_DIR}/xdu-aircon-lite-linux-amd64" "x86_64"
+build_one "${DIST_DIR}/xdu-aircon-lite-linux-arm64" "aarch64_cortex-a53"
+build_one "${DIST_DIR}/xdu-aircon-lite-linux-arm64" "aarch64_cortex-a72"
 build_one "${DIST_DIR}/xdu-aircon-lite-linux-arm64" "aarch64_generic"
 build_one "${DIST_DIR}/xdu-aircon-lite-linux-armv7" "arm_cortex-a7_neon-vfpv4"
 build_one "${DIST_DIR}/xdu-aircon-lite-linux-mipsle" "mipsel_24kc"

@@ -23,17 +23,40 @@
 
 ## 快速安装
 
-### 1. OpenWrt 路由器（推荐 `.ipk`）
+### 1. OpenWrt / ImmortalWrt 路由器（支持 `.apk` 与 `.ipk`）
 
-确保路由器已安装基础 HTTPS 根证书（`ca-bundle`，在 `.ipk` 依赖中已自动声明）：
+先确认路由器使用的包管理器与精确包架构（均可在路由器 SSH 执行）：
 
-```sh
-# 1. 从 Releases 下载对应架构的 .ipk（常见硬路由多为 aarch64_generic 或 mipsel_24kc，x86 软路由为 x86_64）
-opkg update
-opkg install ./xdu-aircon_<version>_<arch>.ipk
-```
+- **OpenWrt 25.12+ / 新版 ImmortalWrt（`apk` 软件包，v3 格式）**：
 
-或使用一键安装脚本（支持传入本地二进制或自动拉取 Release）：
+  ```sh
+  apk --print-arch   # 或 cat /etc/apk/arch
+  apk update
+  apk add --allow-untrusted ./xdu-aircon_<version>_<arch>.apk
+  # 若某些快照版提示本地包不在软件源中，可追加 --force-non-repository
+  ```
+
+- **OpenWrt 24.10 及更早版本 / 旧版 ImmortalWrt（`opkg` `.ipk` 软件包）**：
+
+  ```sh
+  opkg print-architecture
+  opkg update
+  opkg install ./xdu-aircon_<version>_<arch>.ipk
+  ```
+
+**常见路由器架构对照**（**注意不要混用 `aarch64_generic` 与 `aarch64_cortex-a53`**）：
+
+| 包架构 | 常见平台 / 典型设备 |
+| --- | --- |
+| `aarch64_cortex-a53` | MT7981 / MT7986 / IPQ60xx（小米 AX3000T、红米 AX6000、GL.iNet MT6000 等） |
+| `aarch64_cortex-a72` | BCM2711（树莓派 4 等） |
+| `aarch64_generic` | Rockchip RK3328 / RK3399（NanoPi R2S / R4S 等通用 ARM64） |
+| `x86_64` | x86 软路由 / 虚拟机 |
+| `mipsel_24kc` | MediaTek MT7621（红米 AC2100、新路由 3 等） |
+| `mips_24kc` | Qualcomm Atheros ATH79 |
+| `arm_cortex-a7_neon-vfpv4` | 32 位 ARMv7 路由器 |
+
+也可使用一键安装脚本（直接安装二进制 + `procd` 自启脚本，无需区分 `.apk` / `.ipk`）：
 
 ```sh
 sh deploy/install.sh
@@ -79,7 +102,7 @@ docker compose up -d --build
 
 ## 本地编译与打包
 
-需要 **Go 1.24+**（零第三方 Go 模块依赖）：
+需要 **Go 1.24+**（零第三方 Go 模块依赖）；若要在本地生成 OpenWrt 25.12+ `.apk`，还需 `apk-tools >= 3.0`（可通过 `bash deploy/openwrt/install-apk-tools.sh` 编译安装）：
 
 ```bash
 # 运行全部单元测试（含 full 与 -tags lite 双模式 + race 检测）
@@ -92,8 +115,10 @@ make build-lite
 # 交叉编译全架构产物到 dist/（可选 UPX=1 压缩体积）
 make build-all
 
-# 生成 OpenWrt 全架构 .ipk 安装包到 dist/
+# 生成 OpenWrt .ipk 与 .apk 安装包到 dist/
 make ipk
+make apk
+make packages   # 同时生成全部 .ipk 与 .apk
 ```
 
 ### 命令行参数与环境变量

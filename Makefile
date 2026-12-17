@@ -1,11 +1,12 @@
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo 0.1.0-dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 UPX ?= 0
+APK ?= apk
 
 LDFLAGS := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT)
 DIST := dist
 
-.PHONY: test vet build build-lite build-all ipk clean
+.PHONY: test vet build build-lite build-all ipk apk packages clean
 
 test:
 	go test -race -v ./...
@@ -42,6 +43,13 @@ endif
 
 ipk: build-all
 	VERSION="$(VERSION)" bash deploy/openwrt/build-ipk.sh "$(DIST)"
+
+apk: build-all
+	APK="$(APK)" VERSION="$(VERSION)" bash deploy/openwrt/build-apk.sh "$(DIST)"
+
+packages: build-all
+	VERSION="$(VERSION)" bash deploy/openwrt/build-ipk.sh "$(DIST)"
+	APK="$(APK)" VERSION="$(VERSION)" bash deploy/openwrt/build-apk.sh "$(DIST)"
 
 clean:
 	rm -rf $(DIST) xdu-aircon xdu-aircon-lite

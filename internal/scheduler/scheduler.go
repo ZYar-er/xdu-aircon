@@ -12,7 +12,9 @@ import (
 )
 
 const (
-	defaultTickInterval = 5 * time.Second
+	defaultTickInterval = 10 * time.Second
+	defaultStartupGrace = 20 * time.Second
+	ntpJumpThreshold    = 30 * time.Second
 	minValidYear        = 2024
 )
 
@@ -62,13 +64,18 @@ type Scheduler struct {
 	store        *config.Store
 	applier      Applier
 	clock        func() time.Time
+	monoClock    func() time.Time
 	tickInterval time.Duration
+	startupGrace time.Duration
 
-	mu        sync.Mutex
-	active    map[string]*ActiveState
-	cancelMap map[string]context.CancelFunc
-	wg        sync.WaitGroup
-	rootCtx   context.Context
+	mu             sync.Mutex
+	graceArmed     bool
+	graceStartMono time.Time
+	graceStartWall time.Time
+	active         map[string]*ActiveState
+	cancelMap      map[string]context.CancelFunc
+	wg             sync.WaitGroup
+	rootCtx        context.Context
 }
 
 func New(store *config.Store, applier Applier) *Scheduler {
@@ -76,7 +83,9 @@ func New(store *config.Store, applier Applier) *Scheduler {
 		store:        store,
 		applier:      applier,
 		clock:        time.Now,
+		monoClock:    time.Now,
 		tickInterval: defaultTickInterval,
+		startupGrace: defaultStartupGrace,
 		active:       make(map[string]*ActiveState),
 		cancelMap:    make(map[string]context.CancelFunc),
 		rootCtx:      context.Background(),
@@ -89,6 +98,12 @@ func (s *Scheduler) SetClock(fn func() time.Time) {
 	s.clock = fn
 }
 
+func (s *Scheduler) SetMonoClock(fn func() time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.monoClock = fn
+}
+
 func (s *Scheduler) SetTickInterval(d time.Duration) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -97,17 +112,40 @@ func (s *Scheduler) SetTickInterval(d time.Duration) {
 	}
 }
 
+func (s *Scheduler) SetStartupGrace(d time.Duration) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if d < 0 {
+		d = 0
+	}
+	s.startupGrace = d
+}
+
+func (s *Scheduler) ArmStartupGrace() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.startupGrace <= 0 {
+		s.graceArmed = false
+		return
+	}
+	s.graceArmed = true
+	s.graceStartMono = s.monoClock()
+	s.graceStartWall = s.clock().Round(0)
+}
+
 func (s *Scheduler) WaitIdle() {
 	s.wg.Wait()
 }
 
 func (s *Scheduler) Run(ctx context.Context) {
+	s.ArmStartupGrace()
+
 	s.mu.Lock()
 	s.rootCtx = ctx
 	interval := s.tickInterval
 	s.mu.Unlock()
 
-	// Catch up immediately on startup (crucial when router boots right after 06:30 power return).
+	// Catch up immediately on startup (or right after NTP grace lifts).
 	s.Tick(ctx)
 
 	ticker := time.NewTicker(interval)
@@ -196,6 +234,21 @@ func (s *Scheduler) Tick(ctx context.Context) {
 		// Wait for NTP sync on RTC-less OpenWrt routers without marking schedules failed.
 		s.mu.Unlock()
 		return
+	}
+
+	if s.graceArmed {
+		monoElapsed := s.monoClock().Sub(s.graceStartMono)
+		wallDelta := now.Round(0).Sub(s.graceStartWall)
+		diff := wallDelta - monoElapsed
+		if diff < 0 {
+			diff = -diff
+		}
+		if monoElapsed >= s.startupGrace || diff > ntpJumpThreshold {
+			s.graceArmed = false
+		} else {
+			s.mu.Unlock()
+			return
+		}
 	}
 
 	schedByID := make(map[string]config.Schedule, len(cfg.Schedules))

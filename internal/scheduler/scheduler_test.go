@@ -301,3 +301,103 @@ func TestWindowExpiryMarksFailedAndStopsRetrying(t *testing.T) {
 		t.Fatalf("expected failed outcome & LastDoneSlot set, got %+v slot=%q", sc.LastRun, sc.LastDoneSlot)
 	}
 }
+
+func TestStartupGraceBlocksSysfixtimeAndLiftsOnNTPJump(t *testing.T) {
+	store, loc := setupStore(t)
+	if _, err := store.AddSchedule(config.Schedule{
+		Name:    "昨晚关机",
+		Enabled: true,
+		Kind:    "daily",
+		Clock:   "23:25",
+		Action:  aircon.Action{Power: bPtr(false)},
+	}, 1766000000); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.AddSchedule(config.Schedule{
+		Name:    "早起开机",
+		Enabled: true,
+		Kind:    "daily",
+		Clock:   "06:30",
+		Action:  aircon.Action{Power: bPtr(true)},
+	}, 1766000000); err != nil {
+		t.Fatal(err)
+	}
+
+	applier := &fakeApplier{}
+	sched := New(store, applier)
+
+	monoNow := time.Unix(1000, 0)
+	// OpenWrt sysfixtime sets clock to last night's file mtime (2026-12-17 23:26, within 23:25's window!)
+	wallNow := time.Date(2026, 12, 17, 23, 26, 0, 0, loc)
+	sched.SetMonoClock(func() time.Time { return monoNow })
+	sched.SetClock(func() time.Time { return wallNow })
+	sched.ArmStartupGrace()
+
+	// t+0s and t+5s: must NOT trigger stale 23:25 sysfixtime slot
+	sched.Tick(context.Background())
+	sched.WaitIdle()
+	monoNow = monoNow.Add(5 * time.Second)
+	wallNow = wallNow.Add(5 * time.Second)
+	sched.Tick(context.Background())
+	sched.WaitIdle()
+	if applier.Calls() != 0 {
+		t.Fatalf("expected 0 calls during sysfixtime grace, got %d", applier.Calls())
+	}
+
+	// t+8s: NTP jumps wall clock to 2026-12-18 06:31 -> grace lifts immediately and 06:30 fires!
+	monoNow = monoNow.Add(3 * time.Second)
+	wallNow = time.Date(2026, 12, 18, 6, 31, 0, 0, loc)
+	sched.Tick(context.Background())
+	sched.WaitIdle()
+	if applier.Calls() != 1 {
+		t.Fatalf("expected 1 call for 06:30 after NTP jump, got %d", applier.Calls())
+	}
+	sc := store.Snapshot().Schedules
+	if sc[0].LastRun != nil {
+		t.Fatalf("23:25 schedule must not have run, got %+v", sc[0].LastRun)
+	}
+	if sc[1].LastRun == nil || sc[1].LastRun.Status != "success" {
+		t.Fatalf("expected 06:30 schedule success, got %+v", sc[1].LastRun)
+	}
+}
+
+func TestStartupGraceExpiresNaturallyWhenClockAlreadySynced(t *testing.T) {
+	store, loc := setupStore(t)
+	if _, err := store.AddSchedule(config.Schedule{
+		Name:    "早起开机",
+		Enabled: true,
+		Kind:    "daily",
+		Clock:   "06:30",
+		Action:  aircon.Action{Power: bPtr(true)},
+	}, 1766000000); err != nil {
+		t.Fatal(err)
+	}
+
+	applier := &fakeApplier{}
+	sched := New(store, applier)
+
+	monoNow := time.Unix(2000, 0)
+	wallNow := time.Date(2026, 12, 18, 6, 32, 0, 0, loc)
+	sched.SetMonoClock(func() time.Time { return monoNow })
+	sched.SetClock(func() time.Time { return wallNow })
+	sched.SetStartupGrace(20 * time.Second)
+	sched.ArmStartupGrace()
+
+	// t+5s (< 20s): still in grace
+	monoNow = monoNow.Add(5 * time.Second)
+	wallNow = wallNow.Add(5 * time.Second)
+	sched.Tick(context.Background())
+	sched.WaitIdle()
+	if applier.Calls() != 0 {
+		t.Fatalf("expected 0 calls before grace expiry, got %d", applier.Calls())
+	}
+
+	// t+21s (>= 20s): grace expired naturally -> fires
+	monoNow = monoNow.Add(16 * time.Second)
+	wallNow = wallNow.Add(16 * time.Second)
+	sched.Tick(context.Background())
+	sched.WaitIdle()
+	if applier.Calls() != 1 {
+		t.Fatalf("expected 1 call after grace expiry, got %d", applier.Calls())
+	}
+}

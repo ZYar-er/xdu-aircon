@@ -12,7 +12,7 @@
   - **遥控（轻量辅助）**：简洁的开关、防抖调温、模式/风速切换与辅助功能，应急使用。
   - **设置**：支持直接粘贴 15 位 IMEI 或微信扫码链接自动提取；默认集成 `Asia/Shanghai (UTC+8)` 固定时区回退，不依赖 OpenWrt 缺失的 `zoneinfo` 时区数据库。
 - **断电与重启容错**：
-  - 每 5 秒基于单调时钟检查时间窗，避免路由器随宿舍来电冷启动后因等待 NTP 校时而错过触发；仍在重试窗口（默认 20 分钟、每 30 秒重试）内时自动补跑并按上游协议顺序下发 + 回读确认。
+  - 每 10 秒基于单调时钟唤醒并缓存时区解析，平时零磁盘读、零网络请求；开机默认提供 20 秒 NTP 校时宽限期（检测到校时跳变即刻解除），避免 OpenWrt 冷启动或 `sysfixtime` 导致误判，仍在重试窗口（默认 20 分钟、每 30 秒重试）内时自动补跑并按上游协议顺序下发 + 回读确认。
   - 仅在配置修改或任务结束时原子写入单个 `config.json`，最大限度减少对 OpenWrt Flash 的擦写损耗。
 - **两个构建版本**：
   - **OpenWrt 精简版（`lite`，`-tags lite`）**：裁剪图像解码库以压低二进制体积，支持直接填写 IMEI、粘贴扫码链接以及浏览器原生 `BarcodeDetector`。
@@ -103,6 +103,7 @@ make ipk
 | `-listen` | `AIRCON_LISTEN` | `:8080` | HTTP 监听地址 |
 | `-data` | `AIRCON_DATA_DIR` | `./data` | `config.json` 存储目录 |
 | `-tz` | `AIRCON_TZ` | `Asia/Shanghai` | 初始化时区 |
+| `-startup-grace` | `AIRCON_STARTUP_GRACE_SEC` | `20` | 启动后等待 NTP 校时稳定的宽限秒数（`<=0` 关闭） |
 | `-reset-password` | — | `false` | 清除已保存的密码后退出 |
 | `-version` | — | `false` | 打印版本与构建类型后退出 |
 

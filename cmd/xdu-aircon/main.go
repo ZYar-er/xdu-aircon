@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -32,10 +33,20 @@ func envOrDefault(key, def string) string {
 	return def
 }
 
+func envIntOrDefault(key string, def int) int {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			return n
+		}
+	}
+	return def
+}
+
 func main() {
 	listenAddr := flag.String("listen", envOrDefault("AIRCON_LISTEN", ":8080"), "HTTP listen address")
 	dataDir := flag.String("data", envOrDefault("AIRCON_DATA_DIR", "./data"), "Directory to persist config.json")
 	defaultTZ := flag.String("tz", envOrDefault("AIRCON_TZ", config.DefaultTimezone), "Default timezone when config.json is initialized")
+	startupGraceSec := flag.Int("startup-grace", envIntOrDefault("AIRCON_STARTUP_GRACE_SEC", 20), "Seconds to wait for NTP stabilization after startup (<=0 disables)")
 	resetPW := flag.Bool("reset-password", false, "Clear web access password in config.json and exit")
 	showVer := flag.Bool("version", false, "Print version and exit")
 	flag.Parse()
@@ -64,6 +75,7 @@ func main() {
 
 	svc := aircon.NewService(aircon.NewClient())
 	sched := scheduler.New(store, svc)
+	sched.SetStartupGrace(time.Duration(*startupGraceSec) * time.Second)
 	srv := web.NewServer(store, svc, sched, version, commit)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

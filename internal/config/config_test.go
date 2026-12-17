@@ -164,3 +164,20 @@ func TestScheduleValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadLocationCached(t *testing.T) {
+	loc1, name1 := LoadLocation("Asia/Shanghai")
+	loc2, name2 := LoadLocation("Asia/Shanghai")
+	if name1 != "Asia/Shanghai" || name2 != "Asia/Shanghai" {
+		t.Fatalf("unexpected names: %q %q", name1, name2)
+	}
+	if loc1 != loc2 {
+		t.Fatalf("expected cached *time.Location pointer equality, got %p vs %p", loc1, loc2)
+	}
+	if _, _, err := ValidateTimezone("Invalid/TZ_For_Cache_Test"); err == nil {
+		t.Fatal("expected invalid timezone error")
+	}
+	if _, ok := locCache.Load("Invalid/TZ_For_Cache_Test"); ok {
+		t.Fatal("invalid timezone must not be cached")
+	}
+}

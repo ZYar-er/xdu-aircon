@@ -122,7 +122,28 @@ func ValidateTimezone(tz string) (*time.Location, string, error) {
 	return parseLocation(tz)
 }
 
+type cachedLocation struct {
+	loc  *time.Location
+	name string
+}
+
+var locCache sync.Map
+
 func parseLocation(tz string) (*time.Location, string, error) {
+	if cached, ok := locCache.Load(tz); ok {
+		c := cached.(cachedLocation)
+		return c.loc, c.name, nil
+	}
+
+	loc, name, err := resolveLocationUncached(tz)
+	if err != nil {
+		return nil, "", err
+	}
+	locCache.Store(tz, cachedLocation{loc: loc, name: name})
+	return loc, name, nil
+}
+
+func resolveLocationUncached(tz string) (*time.Location, string, error) {
 	switch strings.ToUpper(tz) {
 	case "UTC", "GMT", "Z":
 		return time.UTC, "UTC", nil

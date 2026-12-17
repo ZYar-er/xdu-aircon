@@ -32,12 +32,12 @@ esac
 
 normalize_apk_version() {
   local v="${1#v}"
-  if [[ "$v" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-r([0-9]+)$ ]]; then
-    echo "${BASH_REMATCH[1]}-r${BASH_REMATCH[2]}"
-  elif [[ "$v" =~ ^([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  if [[ "$v" =~ ^([0-9]+(\.[0-9]+)+)-r([0-9]+)$ ]]; then
+    echo "${BASH_REMATCH[1]}-r${BASH_REMATCH[3]}"
+  elif [[ "$v" =~ ^([0-9]+(\.[0-9]+)+)$ ]]; then
     echo "${BASH_REMATCH[1]}-r1"
-  elif [[ "$v" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-(alpha|beta|pre|rc)\.?([0-9]+)$ ]]; then
-    echo "${BASH_REMATCH[1]}_${BASH_REMATCH[2]}${BASH_REMATCH[3]}-r1"
+  elif [[ "$v" =~ ^([0-9]+(\.[0-9]+)+)-(alpha|beta|pre|rc)\.?([0-9]*)$ ]]; then
+    echo "${BASH_REMATCH[1]}_${BASH_REMATCH[3]}${BASH_REMATCH[4]}-r1"
   else
     echo "0.1.0-r0"
   fi

@@ -33,6 +33,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             dist/xdu-aircon*
             dist/SHA256SUMS.txt

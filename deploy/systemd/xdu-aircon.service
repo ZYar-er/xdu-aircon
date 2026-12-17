@@ -1,0 +1,19 @@
+[Unit]
+Description=XDU Dormitory Air Conditioner Scheduler & Controller
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+StateDirectory=xdu-aircon
+Environment=AIRCON_LISTEN=:8080
+Environment=AIRCON_DATA_DIR=/var/lib/xdu-aircon
+Environment=AIRCON_TZ=Asia/Shanghai
+ExecStart=/usr/local/bin/xdu-aircon
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

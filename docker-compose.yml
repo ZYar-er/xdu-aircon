@@ -1,0 +1,16 @@
+services:
+  xdu-aircon:
+    build: .
+    container_name: xdu-aircon
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      AIRCON_LISTEN: ":8080"
+      AIRCON_DATA_DIR: "/data"
+      AIRCON_TZ: "Asia/Shanghai"
+    volumes:
+      - xdu-aircon-data:/data
+
+volumes:
+  xdu-aircon-data:

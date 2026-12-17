@@ -1,0 +1,7 @@
+dist/
+data/
+*.ipk
+/xdu-aircon
+/xdu-aircon-lite
+.DS_Store
+*.tmp

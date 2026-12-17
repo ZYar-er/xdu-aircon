@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>西电空调定时</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">西电空调定时</span>
+      </div>
+      <div class="topbar-right">
+        <div class="clock-pill" title="路由器当前时间与时区">
+          <span id="hdr-clock" class="tabular">--:--:--</span>
+          <span id="hdr-tz" class="tz-tag">--</span>
+        </div>
+        <button id="btn-theme" class="icon-btn" type="button" title="切换深浅主题">自动</button>
+        <button id="btn-logout" class="icon-btn" type="button" hidden>退出</button>
+      </div>
+    </header>
+
+    <div id="ntp-banner" class="alert-banner warn" hidden>
+      路由器系统时间尚未同步（NTP），待校时完成后定时任务将自动接管。
+    </div>
+
+    <main id="login-view" class="login-wrap" hidden>
+      <section class="card login-card">
+        <h1>解锁控制台</h1>
+        <p class="muted">已启用访问密码保护，请输入管理密码继续。</p>
+        <form id="login-form" class="stack-md">
+          <label class="field">
+            <span>管理密码</span>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="请输入管理密码" required>
+          </label>
+          <p id="login-error" class="err-text" hidden></p>
+          <button class="btn primary full" type="submit">登录</button>
+        </form>
+      </section>
+    </main>
+
+    <div id="main-view" hidden>
+      <nav class="tabs" aria-label="主导航">
+        <button class="tab-btn active" data-tab="schedules" type="button">定时</button>
+        <button class="tab-btn" data-tab="remote" type="button">遥控</button>
+        <button class="tab-btn" data-tab="settings" type="button">设置</button>
+      </nav>
+
+      <!-- TAB 1: SCHEDULES (PRIMARY) -->
+      <section id="tab-schedules" class="tab-panel active stack-lg">
+        <div id="setup-callout" class="card callout" hidden>
+          <div>
+            <strong>尚未绑定宿舍空调</strong>
+            <p class="muted">请先填写空调 15 位 IMEI 或上传机身二维码照片，绑定后定时任务即可生效。</p>
+          </div>
+          <button id="btn-go-settings" class="btn primary" type="button">前往设置</button>
+        </div>
+
+        <section class="card status-strip">
+          <div class="status-main">
+            <span id="st-power-badge" class="badge neutral">未读取</span>
+            <div class="status-nums">
+              <strong id="st-summary">点击刷新查看空调状态</strong>
+              <span id="st-sub" class="muted tabular">室温 -- · 上报时间 --</span>
+            </div>
+          </div>
+          <div class="status-actions">
+            <span id="st-fresh-badge" class="badge muted-badge">未知</span>
+            <button id="btn-refresh-home" class="btn ghost sm" type="button">刷新</button>
+          </div>
+          <p id="st-error-line" class="err-text span-full" hidden></p>
+        </section>
+
+        <section class="card hero-card">
+          <div class="hero-left">
+            <div class="hero-label">下一次定时</div>
+            <div id="hero-title" class="hero-title">暂无启用的定时任务</div>
+            <div id="hero-meta" class="muted">点击下方「新建定时」设置早起自动开启</div>
+            <div id="hero-actions" class="hero-btns" hidden>
+              <button id="btn-hero-skip" class="btn ghost sm" type="button">跳过本次</button>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="pause-box">
+              <div>
+                <div class="pause-title">放假暂停全部</div>
+                <div class="muted xs">离校期间一键挂起定时</div>
+              </div>
+              <label class="switch">
+                <input id="chk-pause-all" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <div id="pause-banner" class="alert-banner warn" hidden>
+          当前处于「放假暂停」状态，所有定时任务（含断电补跑）均已挂起。
+        </div>
+
+        <section class="card quick-off-card">
+          <span class="quick-label">快捷定时关机</span>
+          <div class="quick-pills">
+            <button class="btn ghost sm quick-off-btn" data-mins="60" type="button">1小时后</button>
+            <button class="btn ghost sm quick-off-btn" data-mins="120" type="button">2小时后</button>
+            <button class="btn ghost sm quick-off-btn" data-mins="180" type="button">3小时后</button>
+            <button id="btn-custom-off" class="btn ghost sm" type="button">自定义…</button>
+          </div>
+        </section>
+
+        <section class="stack-md">
+          <div class="section-head">
+            <h2>定时规则</h2>
+            <button id="btn-add-schedule" class="btn primary sm" type="button">+ 新建定时</button>
+          </div>
+          <div id="schedule-list" class="stack-sm"></div>
+        </section>
+      </section>
+
+      <!-- TAB 2: REMOTE (SECONDARY MINIMAL) -->
+      <section id="tab-remote" class="tab-panel stack-md" hidden>
+        <section class="card remote-card stack-md">
+          <div class="remote-head">
+            <div>
+              <div class="muted xs">室内温度</div>
+              <div class="remote-indoor tabular"><span id="rm-indoor">--</span><span class="unit">°C</span></div>
+            </div>
+            <div class="remote-head-right">
+              <span id="rm-fresh" class="badge muted-badge">未知</span>
+              <button id="btn-refresh-remote" class="btn ghost sm" type="button">刷新</button>
+              <button id="btn-power" class="btn power-btn" type="button">开机</button>
+            </div>
+          </div>
+
+          <div class="temp-row">
+            <button id="btn-temp-down" class="btn step-btn" type="button" aria-label="降低温度">−</button>
+            <div class="temp-readout">
+              <span id="rm-temp" class="temp-num tabular">25</span>
+              <span class="temp-unit">°C</span>
+            </div>
+            <button id="btn-temp-up" class="btn step-btn" type="button" aria-label="升高温度">+</button>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">运行模式</span>
+            <div id="rm-modes" class="pill-group">
+              <button class="pill" data-mode="heat" type="button">制热</button>
+              <button class="pill" data-mode="cool" type="button">制冷</button>
+              <button class="pill" data-mode="dry" type="button">除湿</button>
+              <button class="pill" data-mode="fan" type="button">送风</button>
+              <button class="pill" data-mode="auto" type="button">自动</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">风速档位</span>
+            <div id="rm-speeds" class="pill-group">
+              <button class="pill" data-speed="auto" type="button">自动</button>
+              <button class="pill" data-speed="silent" type="button">静音</button>
+              <button class="pill" data-speed="low" type="button">低风</button>
+              <button class="pill" data-speed="medium" type="button">中风</button>
+              <button class="pill" data-speed="high" type="button">高风</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">附加功能</span>
+            <div class="pill-group">
+              <button id="btn-swing" class="pill" type="button">上下扫风</button>
+              <button id="btn-strong" class="pill" type="button">强力</button>
+              <button id="btn-heating" class="pill" type="button">电辅热</button>
+            </div>
+          </div>
+
+          <div id="rm-feedback" class="remote-feedback muted xs">仅做轻量应急控制，操作后将自动回读确认。</div>
+        </section>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section id="tab-settings" class="tab-panel stack-md" hidden>
+        <section class="card stack-md">
+          <h2>设备绑定 (IMEI)</h2>
+          <label class="field">
+            <span>空调 15 位 IMEI（可直接粘贴微信扫码得到的链接）</span>
+            <div class="input-row">
+              <input id="set-imei" type="text" inputmode="text" placeholder="例如 861234567890127 或 https://gxkt.juhaolian.cn?imei=..." autocomplete="off">
+              <button id="btn-test-imei" class="btn ghost" type="button">测试连通</button>
+            </div>
+          </label>
+          <div id="qr-upload-row" class="qr-row" hidden>
+            <input id="qr-file-input" type="file" accept="image/*" hidden>
+            <button id="btn-qr-upload" class="btn ghost sm" type="button">拍照 / 选图识别二维码</button>
+            <span id="qr-hint" class="muted xs">针对机身带 Logo 花纹二维码已专项优化</span>
+          </div>
+          <div id="test-result" class="test-box" hidden></div>
+        </section>
+
+        <section class="card stack-md">
+          <h2>调度与断电容错</h2>
+          <div class="grid-2">
+            <label class="field">
+              <span>时区（OpenWrt 默认 UTC+8）</span>
+              <input id="set-tz" type="text" list="tz-presets" placeholder="Asia/Shanghai">
+              <datalist id="tz-presets">
+                <option value="Asia/Shanghai">
+                <option value="UTC+8">
+                <option value="UTC">
+              </datalist>
+            </label>
+            <label class="field">
+              <span>上报有效期（秒）</span>
+              <input id="set-stale" type="number" min="60" max="3600" step="30">
+            </label>
+            <label class="field">
+              <span>默认重试窗口（秒，20分钟=1200）</span>
+              <input id="set-window" type="number" min="60" max="7200" step="60">
+            </label>
+            <label class="field">
+              <span>默认重试间隔（秒）</span>
+              <input id="set-interval" type="number" min="10" max="300" step="5">
+            </label>
+          </div>
+          <div class="row-end">
+            <button id="btn-save-settings" class="btn primary" type="button">保存设备与策略</button>
+          </div>
+        </section>
+
+        <section class="card stack-md">
+          <h2>访问密码保护</h2>
+          <p id="pw-status" class="muted xs">当前状态：--</p>
+          <div class="input-row">
+            <input id="set-password" type="password" minlength="4" maxlength="128" placeholder="输入 4 位以上新密码（留空不改）" autocomplete="new-password">
+            <button id="btn-save-pw" class="btn ghost" type="button">设置/更新</button>
+            <button id="btn-clear-pw" class="btn danger-ghost" type="button" hidden>关闭密码</button>
+          </div>
+        </section>
+
+        <section class="card stack-sm">
+          <h2>运行信息</h2>
+          <div class="kv-grid xs">
+            <span class="muted">版本与构建</span><span id="info-version" class="tabular">--</span>
+            <span class="muted">二维码图片解码</span><span id="info-qr">--</span>
+            <span class="muted">当前路由器时间</span><span id="info-time" class="tabular">--</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <!-- SCHEDULE MODAL -->
+  <div id="sched-modal" class="modal-backdrop" hidden>
+    <div class="modal card stack-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title">新建定时任务</h2>
+        <button id="btn-modal-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+
+      <div id="preset-row" class="preset-row">
+        <span class="muted xs">常用预设：</span>
+        <button class="btn ghost xs preset-btn" data-preset="morning-heat" type="button">冬季早起制热 06:35</button>
+        <button class="btn ghost xs preset-btn" data-preset="night-off" type="button">夜间自动关机 23:25</button>
+      </div>
+
+      <form id="sched-form" class="stack-md">
+        <input id="f-id" type="hidden">
+        <div class="grid-2">
+          <label class="field">
+            <span>任务名称</span>
+            <input id="f-name" type="text" maxlength="60" placeholder="例如：早起预热" required>
+          </label>
+          <label class="field">
+            <span>重复周期</span>
+            <select id="f-kind">
+              <option value="weekly">按星期</option>
+              <option value="daily">每天</option>
+              <option value="once">单次</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="f-clock-wrap" class="field">
+          <span>触发时间</span>
+          <input id="f-clock" type="time" value="06:35">
+        </div>
+
+        <div id="f-weekdays-wrap" class="field">
+          <div class="weekdays-head">
+            <span>选择星期</span>
+            <div class="quick-days">
+              <button type="button" class="link-btn" data-days="1,2,3,4,5">工作日</button>
+              <button type="button" class="link-btn" data-days="0,1,2,3,4">周日至周四</button>
+              <button type="button" class="link-btn" data-days="0,6">周末</button>
+            </div>
+          </div>
+          <div id="f-weekdays" class="day-pills">
+            <button type="button" class="day-pill" data-day="1">一</button>
+            <button type="button" class="day-pill" data-day="2">二</button>
+            <button type="button" class="day-pill" data-day="3">三</button>
+            <button type="button" class="day-pill" data-day="4">四</button>
+            <button type="button" class="day-pill" data-day="5">五</button>
+            <button type="button" class="day-pill" data-day="6">六</button>
+            <button type="button" class="day-pill" data-day="0">日</button>
+          </div>
+        </div>
+
+        <div id="f-runat-wrap" class="field" hidden>
+          <span>单次触发时间</span>
+          <input id="f-runat" type="datetime-local">
+        </div>
+
+        <div class="field">
+          <span>执行动作</span>
+          <div class="pill-group">
+            <button type="button" class="pill active" id="f-act-on">开机并设定</button>
+            <button type="button" class="pill" id="f-act-off">仅关机</button>
+          </div>
+        </div>
+
+        <div id="f-on-options" class="stack-sm">
+          <div class="grid-3">
+            <label class="field">
+              <span>模式</span>
+              <select id="f-mode">
+                <option value="heat">制热</option>
+                <option value="cool">制冷</option>
+                <option value="auto">自动</option>
+                <option value="dry">除湿</option>
+                <option value="fan">送风</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>温度 (°C)</span>
+              <input id="f-temp" type="number" min="18" max="32" value="25">
+            </label>
+            <label class="field">
+              <span>风速</span>
+              <select id="f-speed">
+                <option value="auto">自动</option>
+                <option value="silent">静音</option>
+                <option value="low">低风</option>
+                <option value="medium">中风</option>
+                <option value="high">高风</option>
+              </select>
+            </label>
+          </div>
+          <div class="checks-row">
+            <label class="chk"><input id="f-heating" type="checkbox"> 电辅热</label>
+            <label class="chk"><input id="f-swing" type="checkbox"> 上下扫风</label>
+            <label class="chk"><input id="f-strong" type="checkbox"> 强力模式</label>
+          </div>
+        </div>
+
+        <details class="adv-box">
+          <summary class="muted xs">高级重试设置（留空使用全局默认）</summary>
+          <div class="grid-2 adv-grid">
+            <label class="field">
+              <span>重试窗口（秒）</span>
+              <input id="f-window" type="number" min="60" max="7200" placeholder="默认 1200">
+            </label>
+            <label class="field">
+              <span>重试间隔（秒）</span>
+              <input id="f-interval" type="number" min="10" max="300" placeholder="默认 30">
+            </label>
+          </div>
+        </details>
+
+        <p id="modal-err" class="err-text" hidden></p>
+        <div class="row-end">
+          <button id="btn-modal-cancel" class="btn ghost" type="button">取消</button>
+          <button class="btn primary" type="submit">保存任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM COUNTDOWN MODAL -->
+  <div id="countdown-modal" class="modal-backdrop" hidden>
+    <div class="modal card stack-md" role="dialog" aria-modal="true" style="max-width:340px">
+      <h3>自定义定时关机</h3>
+      <form id="countdown-form" class="stack-md">
+        <label class="field">
+          <span>多少分钟后关闭空调？</span>
+          <input id="cd-minutes" type="number" min="5" max="720" value="90" required>
+        </label>
+        <div class="row-end">
+          <button id="btn-cd-cancel" class="btn ghost" type="button">取消</button>
+          <button class="btn primary" type="submit">创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

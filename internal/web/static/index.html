@@ -247,6 +247,25 @@
             <span class="muted">当前路由器时间</span><span id="info-time" class="tabular">--</span>
           </div>
         </section>
+
+        <section class="card stack-sm">
+          <h2>关于</h2>
+          <p class="muted xs">xdu-aircon — 面向 OpenWrt 与 Linux 的西电宿舍空调定时调度与轻量控制服务。</p>
+          <div class="kv-grid xs">
+            <span class="muted">项目仓库</span>
+            <span><a class="ext-link" href="https://github.com/ZYar-er/xdu-aircon" target="_blank" rel="noopener noreferrer">ZYar-er/xdu-aircon</a></span>
+            <span class="muted">构建提交</span>
+            <span id="about-commit" class="tabular">--</span>
+            <span class="muted">开源协议</span>
+            <span>MIT（协议适配与二维码模板识别沿用 MPL-2.0）</span>
+            <span class="muted">参考致谢</span>
+            <span class="about-links">
+              <a class="ext-link" href="https://github.com/BenderBlog/traintime_pda" target="_blank" rel="noopener noreferrer">BenderBlog/traintime_pda</a>
+              <span class="muted">·</span>
+              <a class="ext-link" href="https://github.com/zjc1772665101-source/xdyou-ac-server" target="_blank" rel="noopener noreferrer">xdyou-ac-server</a>
+            </span>
+          </div>
+        </section>
       </section>
     </div>
   </div>
@@ -261,7 +280,7 @@
 
       <div id="preset-row" class="preset-row">
         <span class="muted xs">常用预设：</span>
-        <button class="btn ghost xs preset-btn" data-preset="morning-heat" type="button">冬季早起制热 06:35</button>
+        <button class="btn ghost xs preset-btn" data-preset="morning-heat" type="button">冬季早起制热 07:00</button>
         <button class="btn ghost xs preset-btn" data-preset="night-off" type="button">夜间自动关机 23:25</button>
       </div>
 
@@ -284,7 +303,7 @@
 
         <div id="f-clock-wrap" class="field">
           <span>触发时间</span>
-          <input id="f-clock" type="time" value="06:35">
+          <input id="f-clock" type="time" value="07:00">
         </div>
 
         <div id="f-weekdays-wrap" class="field">

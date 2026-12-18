@@ -566,7 +566,7 @@
     $("f-id").value = sc ? sc.id : "";
     $("f-name").value = sc ? sc.name : "";
     $("f-kind").value = sc ? sc.kind : "weekly";
-    $("f-clock").value = (sc && sc.clock) || "06:35";
+    $("f-clock").value = (sc && sc.clock) || "07:00";
     setWeekdayPills(sc && sc.weekdays ? sc.weekdays : [1, 2, 3, 4, 5]);
     $("f-runat").value = (sc && sc.run_at) || formatRouterTS(routerNowUnix() + 3600, "local");
 
@@ -615,7 +615,7 @@
       if (b.dataset.preset === "morning-heat") {
         $("f-name").value = "早起预热";
         $("f-kind").value = "weekly";
-        $("f-clock").value = "06:35";
+        $("f-clock").value = "07:00";
         setWeekdayPills([1, 2, 3, 4, 5]);
         $("f-act-on").click();
         $("f-mode").value = "heat";
@@ -868,6 +868,7 @@
     $("ntp-banner").hidden = !!meta.ntp_synced;
     $("btn-logout").hidden = !meta.auth_required || !meta.authenticated;
     $("info-version").textContent = `${meta.version} (${meta.edition === "lite" ? "OpenWrt 精简版" : "完整版"})`;
+    $("about-commit").textContent = meta.commit && meta.commit !== "none" ? meta.commit : "--";
     $("info-qr").textContent = meta.qr_decode ? "服务端 + 浏览器支持" : ("BarcodeDetector" in window ? "仅浏览器支持" : "未内置（可直接粘贴链接）");
     setupQRUI(meta);
     return meta;

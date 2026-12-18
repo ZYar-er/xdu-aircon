@@ -3,23 +3,64 @@ name: CI
 on:
   push:
     branches: ["main"]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE*"
+      - ".gitignore"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE*"
+      - ".gitignore"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - id: go
+        uses: actions/setup-go@v5
         with:
           go-version: "1.24"
+          cache: false
+      - name: Cache Go build
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/go-build
+          key: ${{ runner.os }}-go-${{ steps.go.outputs.go-version }}-${{ hashFiles('go.mod', 'cmd/**/*.go', 'internal/**/*.go') }}
+          restore-keys: |
+            ${{ runner.os }}-go-${{ steps.go.outputs.go-version }}-
+      - name: Check JS and shell syntax
+        run: |
+          node --check internal/web/static/assets/app.js
+          bash -n deploy/install.sh deploy/openwrt/*.sh
       - name: Run tests and vet (full + lite)
         run: make test
-      - name: Install apk-tools v3 build dependencies
+      - name: Cache apk-tools v3
+        uses: actions/cache@v4
+        with:
+          path: /tmp/apk-tools
+          key: ${{ runner.os }}-${{ runner.arch }}-apk-tools-${{ hashFiles('deploy/openwrt/install-apk-tools.sh') }}
+      - name: Ensure packaging tools (fakeroot + apk-tools v3)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y fakeroot meson ninja-build pkg-config libssl-dev zlib1g-dev libzstd-dev
-          bash deploy/openwrt/install-apk-tools.sh /tmp/apk-tools
+          if [ ! -x /tmp/apk-tools/bin/apk ] || ! /tmp/apk-tools/bin/apk --version >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends fakeroot meson ninja-build pkg-config libssl-dev zlib1g-dev libzstd-dev
+            bash deploy/openwrt/install-apk-tools.sh /tmp/apk-tools
+          elif ! command -v fakeroot >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends fakeroot
+          fi
       - name: Build cross-platform binaries, IPK and APK packages
         run: |
           APK=/tmp/apk-tools/bin/apk make packages

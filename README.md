@@ -6,17 +6,28 @@
 
 ## 界面预览
 
-<p align="center">
-  <img src="docs/images/schedules.jpg" alt="定时首页" width="200" />
-  <img src="docs/images/schedule-modal.jpg" alt="新建定时任务" width="200" />
-</p>
-<p align="center">
-  <img src="docs/images/remote.jpg" alt="轻量遥控" width="200" />
-  <img src="docs/images/settings.jpg" alt="系统设置" width="200" />
-</p>
-<p align="center">
-  <sub>依次为：<b>定时首页</b> · <b>新建定时</b> · <b>轻量遥控</b> · <b>系统设置</b>（点击图片可查看大图）</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/schedules.jpg" alt="定时首页" width="180" /><br />
+      <sub><b>定时首页</b> · 倒计时与快捷关机</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/schedule-modal.jpg" alt="新建定时任务" width="180" /><br />
+      <sub><b>新建定时</b> · 预设与星期规则</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/remote.jpg" alt="轻量遥控" width="180" /><br />
+      <sub><b>轻量遥控</b> · 室温与模式应急控制</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/settings.jpg" alt="系统设置" width="180" /><br />
+      <sub><b>系统设置</b> · IMEI 绑定与断电容错</sub>
+    </td>
+  </tr>
+</table>
 
 ## 核心特性
 

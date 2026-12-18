@@ -4,6 +4,20 @@
 
 > 初衷：冬季早晨宿舍 06:30 来电前气温极低，起床非常难受。相比手机端手动遥控工具，本项目专注于常驻路由器/Linux 的**可靠定时开机**——能在宿舍夜间断电（如周日–周四 23:30 断电、次日 06:30 复电）、路由器冷启动与 NTP 校时跳变后自动补跑重试，确保空调真正开机预热。
 
+## 界面预览
+
+<p align="center">
+  <img src="docs/images/schedules.jpg" alt="定时首页" width="200" />
+  <img src="docs/images/schedule-modal.jpg" alt="新建定时任务" width="200" />
+</p>
+<p align="center">
+  <img src="docs/images/remote.jpg" alt="轻量遥控" width="200" />
+  <img src="docs/images/settings.jpg" alt="系统设置" width="200" />
+</p>
+<p align="center">
+  <sub>依次为：<b>定时首页</b> · <b>新建定时</b> · <b>轻量遥控</b> · <b>系统设置</b>（点击图片可查看大图）</sub>
+</p>
+
 ## 核心特性
 
 - **零依赖单静态二进制**：纯 Go 标准库实现（`CGO_ENABLED=0`），不引入 SQLite 或外部运行时，内置嵌入式原生 Web 面板，同时兼容 OpenWrt（musl）与各发行版 Linux（glibc）。

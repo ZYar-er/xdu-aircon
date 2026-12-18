@@ -192,8 +192,10 @@
             </div>
           </label>
           <div id="qr-upload-row" class="qr-row" hidden>
+            <input id="qr-camera-input" type="file" accept="image/*" capture="environment" hidden>
             <input id="qr-file-input" type="file" accept="image/*" hidden>
-            <button id="btn-qr-upload" class="btn ghost sm" type="button">拍照 / 选图识别二维码</button>
+            <button id="btn-qr-camera" class="btn ghost sm" type="button" hidden>拍照识别</button>
+            <button id="btn-qr-upload" class="btn ghost sm" type="button">选图识别二维码</button>
             <span id="qr-hint" class="muted xs">针对机身带 Logo 花纹二维码已专项优化</span>
           </div>
           <div id="test-result" class="test-box" hidden></div>

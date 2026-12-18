@@ -783,9 +783,17 @@
   });
 
   // QR Image Upload (Browser BarcodeDetector + Server PR #209 Template Reader)
+  function isMobileCaptureDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  }
+
   function setupQRUI(meta) {
     const hasBrowserBD = "BarcodeDetector" in window;
     $("qr-upload-row").hidden = !(meta.qr_decode || hasBrowserBD);
+    const mobile = isMobileCaptureDevice();
+    $("btn-qr-camera").hidden = !mobile;
+    $("btn-qr-upload").textContent = mobile ? "相册选图" : "选图识别二维码";
     if (!meta.qr_decode && hasBrowserBD) {
       $("qr-hint").textContent = "使用浏览器本地二维码识别";
     }
@@ -824,14 +832,13 @@
     }
   }
 
-  $("btn-qr-upload").addEventListener("click", () => $("qr-file-input").click());
-  $("qr-file-input").addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    const btn = $("btn-qr-upload");
-    btn.disabled = true;
-    btn.textContent = "识别中…";
+  async function decodeQRFile(file, triggerBtn) {
+    const camBtn = $("btn-qr-camera");
+    const fileBtn = $("btn-qr-upload");
+    const origLabel = triggerBtn.textContent;
+    camBtn.disabled = true;
+    fileBtn.disabled = true;
+    triggerBtn.textContent = "识别中…";
     try {
       let result = null;
       try {
@@ -855,9 +862,23 @@
     } catch (err) {
       showToast(err.message);
     } finally {
-      btn.disabled = false;
-      btn.textContent = "拍照 / 选图识别二维码";
+      camBtn.disabled = false;
+      fileBtn.disabled = false;
+      triggerBtn.textContent = origLabel;
     }
+  }
+
+  $("btn-qr-camera").addEventListener("click", () => $("qr-camera-input").click());
+  $("btn-qr-upload").addEventListener("click", () => $("qr-file-input").click());
+  $("qr-camera-input").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (file) decodeQRFile(file, $("btn-qr-camera"));
+  });
+  $("qr-file-input").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (file) decodeQRFile(file, $("btn-qr-upload"));
   });
 
   async function initMetaOnly() {

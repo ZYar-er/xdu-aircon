@@ -1,0 +1,103 @@
+{{define "view-schedules"}}
+      <section id="tab-schedules" class="tab-panel active stack-md">
+        <div id="setup-callout" class="card callout" hidden>
+          <div class="callout-body">
+            <div class="icon-badge accent-soft">
+              <svg class="ic"><use href="/assets/icons.svg#ic-qr"/></svg>
+            </div>
+            <div>
+              <strong>尚未绑定宿舍空调</strong>
+              <p class="muted xs">请先填写空调 15 位 IMEI 或识别机身二维码，绑定后定时即可生效。</p>
+            </div>
+          </div>
+          <button id="btn-go-settings" class="btn primary sm" type="button">前往设置</button>
+        </div>
+
+        <section id="status-hero-card" class="card climate-card">
+          <div class="climate-top">
+            <div class="climate-main">
+              <div id="st-mode-badge" class="mode-icon-box" aria-hidden="true">
+                <svg class="ic ic-lg"><use id="st-mode-icon" href="/assets/icons.svg#ic-power"/></svg>
+              </div>
+              <div class="climate-info">
+                <div class="climate-headline">
+                  <span id="st-mode-label" class="climate-mode-text">未读取</span>
+                  <span id="st-temp-val" class="climate-temp tabular" hidden>--°C</span>
+                  <span id="st-power-badge" class="badge neutral">待刷新</span>
+                </div>
+                <div id="st-sub" class="muted xs tabular">点击右侧刷新查看空调状态</div>
+              </div>
+            </div>
+            <div class="climate-actions">
+              <span id="st-fresh-badge" class="badge muted-badge">未知</span>
+              <button id="btn-refresh-home" class="circle-btn elevated" type="button" title="刷新空调状态" aria-label="刷新空调状态">
+                <svg class="ic ic-sm"><use href="/assets/icons.svg#ic-refresh"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="st-error-line" class="err-text" hidden></p>
+
+          <div class="climate-divider"></div>
+          <div class="climate-footer">
+            <span id="st-meta" class="tertiary xs tabular">上报时间 --</span>
+            <button id="btn-goto-remote" class="climate-link" type="button">
+              <span>去遥控</span>
+              <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-chevron-right"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <section id="hero-next-card" class="card next-banner">
+          <div class="next-info">
+            <div class="next-eyebrow">
+              <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-clock"/></svg>
+              <span id="hero-eyebrow">下一次定时</span>
+            </div>
+            <div id="hero-title" class="next-title">暂无启用的定时任务</div>
+            <div id="hero-meta" class="muted xs">点击下方「新建」设置早起预热或夜间关机</div>
+          </div>
+          <div id="hero-actions" class="next-actions" hidden>
+            <button id="btn-hero-skip" class="btn ghost sm" type="button">跳过本次</button>
+          </div>
+        </section>
+
+        <div id="pause-banner" class="alert-banner warn" hidden>
+          <svg class="ic ic-sm"><use href="/assets/icons.svg#ic-pause"/></svg>
+          <span>当前处于「放假暂停」状态，所有定时任务（含断电补跑）均已挂起。</span>
+        </div>
+
+        <section class="card quick-off-strip">
+          <div class="quick-label">
+            <svg class="ic ic-sm muted"><use href="/assets/icons.svg#ic-timer"/></svg>
+            <span>延时关机</span>
+          </div>
+          <div class="quick-pills">
+            <button class="quick-chip quick-off-btn tabular" data-mins="60" type="button">1h</button>
+            <button class="quick-chip quick-off-btn tabular" data-mins="120" type="button">2h</button>
+            <button class="quick-chip quick-off-btn tabular" data-mins="180" type="button">3h</button>
+            <button id="btn-custom-off" class="quick-chip" type="button">自定义</button>
+          </div>
+        </section>
+
+        <section class="stack-sm">
+          <div class="section-head">
+            <div class="section-title-group">
+              <h2>定时规则</h2>
+              <span id="sched-count" class="count-pill tabular">0</span>
+            </div>
+            <div class="section-controls">
+              <button id="btn-pause-all" class="pause-pill" type="button" aria-pressed="false" title="离校期间一键挂起全部定时">
+                <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-pause"/></svg>
+                <span>放假暂停</span>
+              </button>
+              <button id="btn-add-schedule" class="btn primary sm" type="button">
+                <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-plus"/></svg>
+                <span>新建</span>
+              </button>
+            </div>
+          </div>
+          <div id="schedule-list" class="stack-sm"></div>
+        </section>
+      </section>
+{{end}}

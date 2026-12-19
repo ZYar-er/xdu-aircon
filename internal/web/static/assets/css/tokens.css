@@ -1,0 +1,124 @@
+:root {
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --glass: rgba(255, 255, 255, 0.88);
+  --border: rgba(15, 23, 42, 0.075);
+  --border-strong: rgba(15, 23, 42, 0.13);
+  --text: #111827;
+  --muted: #5a6579;
+  --tertiary: #8b96a8;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.11);
+  --heat: #ea580c;
+  --heat-soft: rgba(234, 88, 12, 0.12);
+  --heat-glow: rgba(234, 88, 12, 0.15);
+  --cool: #0284c7;
+  --cool-soft: rgba(2, 132, 199, 0.12);
+  --cool-glow: rgba(2, 132, 199, 0.15);
+  --ok: #16a34a;
+  --ok-soft: rgba(22, 163, 74, 0.12);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
+  --err: #dc2626;
+  --err-soft: rgba(220, 38, 38, 0.11);
+  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --scrim: rgba(15, 23, 42, 0.44);
+  --radius-card: 20px;
+  --radius-ctrl: 12px;
+  --climate-color: var(--accent);
+  --climate-soft: var(--accent-soft);
+  --climate-border: var(--border);
+  --climate-glow: rgba(37, 99, 235, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0e14;
+    --surface: #151a23;
+    --surface-2: #1e2532;
+    --glass: rgba(21, 26, 35, 0.88);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f6fa;
+    --muted: #9aa5b8;
+    --tertiary: #677389;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --heat: #ff7a2f;
+    --heat-soft: rgba(255, 122, 47, 0.16);
+    --heat-glow: rgba(255, 122, 47, 0.22);
+    --cool: #38bdf8;
+    --cool-soft: rgba(56, 189, 248, 0.16);
+    --cool-glow: rgba(56, 189, 248, 0.22);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.15);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.16);
+    --err: #f87171;
+    --err-soft: rgba(248, 113, 113, 0.15);
+    --shadow-card: none;
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --scrim: rgba(0, 0, 0, 0.60);
+    --climate-glow: rgba(59, 130, 246, 0.12);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b0e14;
+  --surface: #151a23;
+  --surface-2: #1e2532;
+  --glass: rgba(21, 26, 35, 0.88);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #f3f6fa;
+  --muted: #9aa5b8;
+  --tertiary: #677389;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --heat: #ff7a2f;
+  --heat-soft: rgba(255, 122, 47, 0.16);
+  --heat-glow: rgba(255, 122, 47, 0.22);
+  --cool: #38bdf8;
+  --cool-soft: rgba(56, 189, 248, 0.16);
+  --cool-glow: rgba(56, 189, 248, 0.22);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.15);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.16);
+  --err: #f87171;
+  --err-soft: rgba(248, 113, 113, 0.15);
+  --shadow-card: none;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --scrim: rgba(0, 0, 0, 0.60);
+  --climate-glow: rgba(59, 130, 246, 0.12);
+}
+
+/* Dynamic climate mood tokens */
+body[data-climate="heat"] {
+  --climate-color: var(--heat);
+  --climate-soft: var(--heat-soft);
+  --climate-border: color-mix(in srgb, var(--heat) 32%, transparent);
+  --climate-glow: var(--heat-glow);
+}
+body[data-climate="cool"] {
+  --climate-color: var(--cool);
+  --climate-soft: var(--cool-soft);
+  --climate-border: color-mix(in srgb, var(--cool) 30%, transparent);
+  --climate-glow: var(--cool-glow);
+}
+body[data-climate="dry"],
+body[data-climate="fan"],
+body[data-climate="auto"] {
+  --climate-color: var(--accent);
+  --climate-soft: var(--accent-soft);
+  --climate-border: color-mix(in srgb, var(--accent) 28%, transparent);
+  --climate-glow: var(--accent-soft);
+}
+body[data-climate="off"] {
+  --climate-color: var(--muted);
+  --climate-soft: var(--surface-2);
+  --climate-border: var(--border);
+  --climate-glow: transparent;
+}

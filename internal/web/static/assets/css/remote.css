@@ -1,0 +1,177 @@
+/* Remote Thermostat Dial */
+.dial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 18px;
+  border-radius: 24px;
+  border-color: var(--climate-border);
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 24%, var(--climate-glow) 0%, transparent 72%),
+    var(--surface);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.remote-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.indoor-block { display: flex; flex-direction: column; gap: 2px; }
+.indoor-label-row { display: flex; align-items: center; gap: 6px; }
+.indoor-val-row { display: flex; align-items: center; gap: 7px; }
+.remote-indoor { font-size: 21px; font-weight: 750; letter-spacing: -0.02em; }
+.remote-indoor .unit { font-size: 13px; color: var(--muted); margin-left: 1px; font-weight: 600; }
+
+.power-pill {
+  border: 1.2px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  padding: 9px 16px 9px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.power-pill:active:not(:disabled) { transform: scale(0.95); }
+.power-pill:disabled { opacity: 0.55; cursor: not-allowed; }
+.power-pill.is-on {
+  background: var(--err-soft);
+  border-color: color-mix(in srgb, var(--err) 55%, transparent);
+  color: var(--err);
+}
+.power-pill.is-on:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--err) 22%, transparent);
+}
+
+.dial-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 2.4vw, 14px);
+  width: 100%;
+  padding: 2px 0;
+}
+
+.step-btn {
+  width: clamp(42px, 11.5vw, 48px);
+  height: clamp(42px, 11.5vw, 48px);
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+.step-btn:hover:not(:disabled) { border-color: var(--climate-color); }
+.step-btn:active:not(:disabled) { transform: scale(0.92); }
+.step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.gauge-wrap {
+  position: relative;
+  width: clamp(166px, 49vw, 206px);
+  aspect-ratio: 210 / 178;
+  flex-shrink: 1;
+}
+.gauge-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gauge-track { stroke: var(--border-strong); }
+.gauge-progress {
+  stroke: var(--climate-color);
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+}
+.gauge-thumb {
+  fill: #ffffff;
+  stroke: var(--climate-color);
+  transition: stroke 0.3s ease, opacity 0.2s ease;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.28));
+}
+body[data-climate="off"] .gauge-thumb { opacity: 0.4; }
+
+.gauge-center {
+  position: absolute;
+  inset: 22% 11% 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.dial-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: var(--climate-soft);
+  color: var(--climate-color);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.temp-readout { display: flex; align-items: baseline; justify-content: center; }
+.temp-num { font-size: clamp(42px, 12vw, 52px); font-weight: 750; line-height: 1.02; letter-spacing: -0.03em; }
+.temp-unit { font-size: clamp(16px, 4.5vw, 20px); font-weight: 600; color: var(--muted); margin-left: 2px; }
+
+.gauge-tick { position: absolute; bottom: 2%; font-size: 11px; font-weight: 600; color: var(--tertiary); }
+.gauge-min { left: 13%; }
+.gauge-max { right: 12%; }
+
+/* Mode Tiles, Speed & Extra Toggles */
+.control-group { display: flex; flex-direction: column; gap: 8px; }
+.group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.group-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+.mode-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.mode-tile {
+  border: 1.2px solid transparent;
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 14px;
+  padding: 11px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.mode-tile:hover:not(:disabled) { color: var(--text); }
+.mode-tile:active:not(:disabled) { transform: scale(0.95); }
+.mode-tile.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.mode-tile[data-mode="heat"].active { background: var(--heat-soft); border-color: var(--heat); color: var(--heat); }
+.mode-tile[data-mode="cool"].active { background: var(--cool-soft); border-color: var(--cool); color: var(--cool); }
+
+.extra-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.extra-tile {
+  border: 1.2px solid transparent;
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 13px;
+  padding: 10px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.extra-tile:hover:not(:disabled) { color: var(--text); }
+.extra-tile:active:not(:disabled) { transform: scale(0.96); }
+.extra-tile.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.extra-tile[data-kind="heat"].active { background: var(--heat-soft); border-color: var(--heat); color: var(--heat); }

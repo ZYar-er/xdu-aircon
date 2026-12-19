@@ -236,7 +236,7 @@ func TestSkipNextPauseAllAndOnceAutoDisable(t *testing.T) {
 	if _, err := store.SetPauseAll(false); err != nil {
 		t.Fatal(err)
 	}
-	now = time.Date(2026, 12, 19, 7, 10, 0, 0, loc)
+	now = time.Date(2026, 12, 19, 7, 5, 0, 0, loc)
 	sched.Tick(context.Background())
 	sched.WaitIdle()
 	if applier.Calls() != 1 {

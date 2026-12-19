@@ -1,0 +1,41 @@
+/* Settings & Login */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-title { display: flex; align-items: center; gap: 7px; }
+
+.qr-stack { display: flex; flex-direction: column; gap: 6px; }
+.qr-btn-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.qr-btn { flex: 1 1 140px; }
+
+.test-box {
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.test-box.ok { background: var(--ok-soft); color: var(--ok); font-weight: 550; }
+.test-box.err { background: var(--err-soft); color: var(--err); }
+
+.about-desc { margin: 0; }
+.kv-list { display: flex; flex-direction: column; }
+.kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.kv-row:first-child { border-top: 0; padding-top: 2px; }
+.kv-row:last-child { padding-bottom: 0; }
+.kv-val-right { text-align: right; }
+.ext-link { color: var(--accent); text-decoration: none; font-weight: 550; }
+.ext-link:hover { text-decoration: underline; }
+.about-links { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; }
+
+.login-wrap { display: grid; place-items: center; min-height: 66vh; }
+.login-card { width: 100%; max-width: 360px; padding: 24px 20px; }
+.login-head { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.login-head p { margin: 0; }

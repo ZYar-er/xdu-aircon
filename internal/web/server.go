@@ -584,18 +584,44 @@ func (s *Server) handleQRDecode(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"imei": imei})
 }
 
+func staticContentType(rel string) string {
+	switch strings.ToLower(path.Ext(rel)) {
+	case ".html":
+		return "text/html; charset=utf-8"
+	case ".css":
+		return "text/css; charset=utf-8"
+	case ".js", ".mjs":
+		return "text/javascript; charset=utf-8"
+	case ".svg":
+		return "image/svg+xml"
+	default:
+		return mime.TypeByExtension(path.Ext(rel))
+	}
+}
+
 func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 	p := path.Clean("/" + r.URL.Path)
 	if p == "/" {
 		p = "/index.html"
 	}
 	rel := strings.TrimPrefix(p, "/")
-	data, err := fs.ReadFile(static.FS, rel)
-	if err != nil {
+
+	var data []byte
+	if rel == "index.html" {
+		data = static.IndexHTML
+	} else if strings.HasPrefix(rel, "assets/") {
+		var err error
+		data, err = fs.ReadFile(static.FS, rel)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+	} else {
 		http.NotFound(w, r)
 		return
 	}
-	if ct := mime.TypeByExtension(path.Ext(rel)); ct != "" {
+
+	if ct := staticContentType(rel); ct != "" {
 		w.Header().Set("Content-Type", ct)
 	}
 	w.Header().Set("Cache-Control", "no-cache")

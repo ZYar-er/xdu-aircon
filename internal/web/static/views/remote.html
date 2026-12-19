@@ -1,0 +1,111 @@
+{{define "view-remote"}}
+      <section id="tab-remote" class="tab-panel stack-md" hidden>
+        <section id="remote-dial-card" class="card dial-card">
+          <div class="remote-head">
+            <div class="indoor-block">
+              <div class="indoor-label-row">
+                <span class="muted xs">室内温度</span>
+                <span id="rm-fresh" class="badge muted-badge">未知</span>
+              </div>
+              <div class="indoor-val-row">
+                <div class="remote-indoor tabular"><span id="rm-indoor">--</span><span class="unit">°C</span></div>
+                <button id="btn-refresh-remote" class="circle-btn sm elevated" type="button" title="刷新空调状态" aria-label="刷新空调状态">
+                  <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-refresh"/></svg>
+                </button>
+              </div>
+            </div>
+            <button id="btn-power" class="power-pill" type="button">
+              <svg class="ic ic-sm"><use href="/assets/icons.svg#ic-power"/></svg>
+              <span id="btn-power-text">开启空调</span>
+            </button>
+          </div>
+
+          <div class="dial-row">
+            <button id="btn-temp-down" class="step-btn" type="button" aria-label="降低温度">−</button>
+
+            <div class="gauge-wrap" aria-live="polite">
+              <svg class="gauge-svg" viewBox="0 0 210 178" fill="none" aria-hidden="true">
+                <path class="gauge-track" d="M 38 148 A 82 82 0 1 1 172 148" stroke-width="10" stroke-linecap="round"/>
+                <path id="gauge-arc" class="gauge-progress" d="M 38 148 A 82 82 0 1 1 172 148" stroke-width="10" stroke-linecap="round"/>
+                <circle id="gauge-thumb" class="gauge-thumb" cx="105" cy="18" r="7.5" stroke-width="3.5"/>
+              </svg>
+              <div class="gauge-center">
+                <div id="rm-mode-pill" class="dial-mode-pill">
+                  <svg class="ic ic-xs"><use id="rm-mode-pill-ic" href="/assets/icons.svg#ic-power"/></svg>
+                  <span id="rm-mode-pill-txt">已关机</span>
+                </div>
+                <div class="temp-readout">
+                  <span id="rm-temp" class="temp-num tabular">25</span>
+                  <span class="temp-unit">°C</span>
+                </div>
+                <div id="rm-temp-caption" class="tertiary xs">目标温度</div>
+              </div>
+              <span class="gauge-tick gauge-min tabular">18°</span>
+              <span class="gauge-tick gauge-max tabular">32°</span>
+            </div>
+
+            <button id="btn-temp-up" class="step-btn" type="button" aria-label="升高温度">+</button>
+          </div>
+        </section>
+
+        <section class="card stack-sm">
+          <span class="group-label">运行模式</span>
+          <div id="rm-modes" class="mode-grid">
+            <button class="mode-tile" data-mode="heat" type="button">
+              <svg class="ic"><use href="/assets/icons.svg#ic-flame"/></svg>
+              <span>制热</span>
+            </button>
+            <button class="mode-tile" data-mode="cool" type="button">
+              <svg class="ic"><use href="/assets/icons.svg#ic-snowflake"/></svg>
+              <span>制冷</span>
+            </button>
+            <button class="mode-tile" data-mode="dry" type="button">
+              <svg class="ic"><use href="/assets/icons.svg#ic-droplet"/></svg>
+              <span>除湿</span>
+            </button>
+            <button class="mode-tile" data-mode="fan" type="button">
+              <svg class="ic"><use href="/assets/icons.svg#ic-wind"/></svg>
+              <span>送风</span>
+            </button>
+            <button class="mode-tile" data-mode="auto" type="button">
+              <svg class="ic"><use href="/assets/icons.svg#ic-sparkles"/></svg>
+              <span>自动</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card stack-md">
+          <div class="control-group">
+            <div class="group-head">
+              <span class="group-label">风速档位</span>
+              <span id="rm-speed-hint" class="tertiary xs">强力模式会锁定自动风</span>
+            </div>
+            <div id="rm-speeds" class="seg-track">
+              <button class="seg-btn" data-speed="auto" type="button">自动</button>
+              <button class="seg-btn" data-speed="silent" type="button">静音</button>
+              <button class="seg-btn" data-speed="low" type="button">低风</button>
+              <button class="seg-btn" data-speed="medium" type="button">中风</button>
+              <button class="seg-btn" data-speed="high" type="button">高风</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">附加功能</span>
+            <div class="extra-grid">
+              <button id="btn-swing" class="extra-tile" type="button">
+                <svg class="ic ic-sm"><use href="/assets/icons.svg#ic-swing"/></svg>
+                <span>上下扫风</span>
+              </button>
+              <button id="btn-strong" class="extra-tile" type="button">
+                <svg class="ic ic-sm"><use href="/assets/icons.svg#ic-bolt"/></svg>
+                <span>强力</span>
+              </button>
+              <button id="btn-heating" class="extra-tile" data-kind="heat" type="button">
+                <svg class="ic ic-sm"><use href="/assets/icons.svg#ic-sun"/></svg>
+                <span>电辅热</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+{{end}}

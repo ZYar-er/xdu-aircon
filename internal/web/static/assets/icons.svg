@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <defs>
+    <symbol id="ic-flame" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2.5C12 2.5 17 7.2 17 12.2C17 15.6 14.8 18.5 12 19.5C9.2 18.5 7 15.6 7 12.2C7 10.1 8.1 8.1 9.4 6.6C9.4 8.2 10.4 9.2 11.4 9.5C10.9 7.2 11.4 4.5 12 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 19.5C10.5 19.5 9.5 18.3 9.5 16.8C9.5 15.4 10.7 14.3 12 13C13.3 14.3 14.5 15.4 14.5 16.8C14.5 18.3 13.5 19.5 12 19.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-snowflake" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3V21M3 12H21M5.6 5.6L18.4 18.4M18.4 5.6L5.6 18.4M9.5 4.5L12 7L14.5 4.5M9.5 19.5L12 17L14.5 19.5M4.5 9.5L7 12L4.5 14.5M19.5 9.5L17 12L19.5 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-droplet" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3.5C12 3.5 6 10.2 6 14.5C6 17.8 8.7 20.5 12 20.5C15.3 20.5 18 17.8 18 14.5C18 10.2 12 3.5 12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-wind" viewBox="0 0 24 24" fill="none">
+      <path d="M3 8H14.5C16.2 8 17.5 6.7 17.5 5C17.5 3.3 16.2 2 14.5 2C13 2 11.8 3 11.6 4.4M3 12H18.5C20.2 12 21.5 13.3 21.5 15C21.5 16.7 20.2 18 18.5 18C17 18 15.8 17 15.6 15.6M3 16H10.5C11.9 16 13 17.1 13 18.5C13 19.9 11.9 21 10.5 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-sparkles" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3L13.9 8.6L19.5 10.5L13.9 12.4L12 18L10.1 12.4L4.5 10.5L10.1 8.6L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M18.5 16L19.3 18.2L21.5 19L19.3 19.8L18.5 22L17.7 19.8L15.5 19L17.7 18.2L18.5 16Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-power" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3.5V11.5M17.2 6.8C19.2 8.4 20.2 11 19.8 13.8C19.2 17.6 15.9 20.5 12 20.5C8.1 20.5 4.8 17.6 4.2 13.8C3.8 11 4.8 8.4 6.8 6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 7.5V12L15 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none">
+      <path d="M20 11A8.1 8.1 0 0 0 5.5 6.5L3.5 8.5M3.5 4V8.5H8M4 13A8.1 8.1 0 0 0 18.5 17.5L20.5 15.5M20.5 20V15.5H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-sliders" viewBox="0 0 24 24" fill="none">
+      <path d="M4 8H6M11 8H20M4 16H13M18 16H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="8.5" cy="8" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="15.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="ic-settings" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M19.4 15A1.65 1.65 0 0 0 19.7 16.8L19.8 16.9A2 2 0 1 1 17 19.7L16.9 19.6A1.65 1.65 0 0 0 15.1 19.3A1.65 1.65 0 0 0 14.1 20.8V21A2 2 0 1 1 10.1 21V20.9A1.65 1.65 0 0 0 9 19.4A1.65 1.65 0 0 0 7.2 19.7L7.1 19.8A2 2 0 1 1 4.3 17L4.4 16.9A1.65 1.65 0 0 0 4.7 15.1A1.65 1.65 0 0 0 3.2 14.1H3A2 2 0 1 1 3 10.1H3.1A1.65 1.65 0 0 0 4.6 9A1.65 1.65 0 0 0 4.3 7.2L4.2 7.1A2 2 0 1 1 7 4.3L7.1 4.4A1.65 1.65 0 0 0 8.9 4.7H9A1.65 1.65 0 0 0 10 3.2V3A2 2 0 1 1 14 3V3.1A1.65 1.65 0 0 0 15 4.6A1.65 1.65 0 0 0 16.8 4.3L16.9 4.2A2 2 0 1 1 19.7 7L19.6 7.1A1.65 1.65 0 0 0 19.3 8.9V9A1.65 1.65 0 0 0 20.8 10H21A2 2 0 1 1 21 14H20.9A1.65 1.65 0 0 0 19.4 15Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24" fill="none">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4A8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5V5M12 19V21.5M4.5 12H2M22 12H19.5M6.3 6.3L4.5 4.5M19.5 19.5L17.7 17.7M17.7 6.3L19.5 4.5M4.5 19.5L6.3 17.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-auto-theme" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 4A8 8 0 0 1 12 20V4Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-swing" viewBox="0 0 24 24" fill="none">
+      <path d="M12 4V20M12 4L8.5 7.5M12 4L15.5 7.5M12 20L8.5 16.5M12 20L15.5 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-bolt" viewBox="0 0 24 24" fill="none">
+      <path d="M13 3L5.5 13.5H12L11 21L18.5 10.5H12L13 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-qr" viewBox="0 0 24 24" fill="none">
+      <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M14 14H17V17H14V14ZM17 17H20.5V20.5H17V17ZM14 20.5H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-camera" viewBox="0 0 24 24" fill="none">
+      <path d="M4 8.5A2 2 0 0 1 6 6.5H8L9.5 4.5H14.5L16 6.5H18A2 2 0 0 1 20 8.5V17.5A2 2 0 0 1 18 19.5H6A2 2 0 0 1 4 17.5V8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24" fill="none">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8.5 10.5V7.5A3.5 3.5 0 0 1 15.5 7.5V10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24" fill="none">
+      <path d="M4.5 7H19.5M9.5 7V5A1.5 1.5 0 0 1 11 3.5H13A1.5 1.5 0 0 1 14.5 5V7M6.5 7L7.5 19A2 2 0 0 0 9.5 20.8H14.5A2 2 0 0 0 16.5 19L17.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24" fill="none">
+      <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24" fill="none">
+      <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none">
+      <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24" fill="none">
+      <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-timer" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="13.5" r="7.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M9.5 3H14.5M12 9.5V13.5L14.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-pause" viewBox="0 0 24 24" fill="none">
+      <rect x="6.5" y="5" width="4" height="14" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="13.5" y="5" width="4" height="14" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="ic-logout" viewBox="0 0 24 24" fill="none">
+      <path d="M9 21H5.5A2 2 0 0 1 3.5 19V5A2 2 0 0 1 5.5 3H9M16 17L21 12L16 7M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-alert" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 8V12.5M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>

@@ -23,7 +23,7 @@ import (
 
 const (
 	DefaultTimezone         = "Asia/Shanghai"
-	DefaultRetryWindowSec   = 1200
+	DefaultRetryWindowSec   = 600
 	DefaultRetryIntervalSec = 30
 	DefaultStaleAfterSec    = 600
 	pbkdf2Iterations        = 100000

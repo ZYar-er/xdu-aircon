@@ -1,0 +1,216 @@
+{{define "view-modals"}}
+  <!-- SCHEDULE BOTTOM SHEET / MODAL -->
+  <div id="sched-modal" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="sheet-handle-wrap" aria-hidden="true"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="modal-title">新建定时任务</h2>
+        <button id="btn-modal-close" class="circle-btn sm elevated" type="button" aria-label="关闭">
+          <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-close"/></svg>
+        </button>
+      </div>
+
+      <form id="sched-form" class="sheet-form">
+        <div class="sheet-body stack-md">
+          <input id="f-id" type="hidden">
+
+          <div id="preset-row" class="preset-bar">
+            <span class="preset-label">预设</span>
+            <div class="preset-list">
+              <button class="preset-chip preset-btn" data-preset="morning-heat" type="button">早起制热 07:00</button>
+              <button class="preset-chip preset-btn" data-preset="night-off" type="button">夜间关机 23:25</button>
+            </div>
+          </div>
+
+          <div class="time-name-row">
+            <label id="f-clock-wrap" class="time-box">
+              <span class="xs muted">触发时间</span>
+              <input id="f-clock" class="time-big tabular" type="time" value="07:00">
+            </label>
+            <label class="name-box">
+              <span class="xs muted">任务名称</span>
+              <input id="f-name" type="text" maxlength="60" placeholder="例如：早起预热" required>
+            </label>
+          </div>
+
+          <div id="f-runat-wrap" class="field" hidden>
+            <span>单次触发时间</span>
+            <input id="f-runat" type="datetime-local">
+          </div>
+
+          <div class="field">
+            <span>重复周期</span>
+            <input id="f-kind" type="hidden" value="weekly">
+            <div id="f-kind-seg" class="seg-track">
+              <button class="seg-btn active" data-kind="weekly" type="button">按星期</button>
+              <button class="seg-btn" data-kind="daily" type="button">每天</button>
+              <button class="seg-btn" data-kind="once" type="button">单次</button>
+            </div>
+          </div>
+
+          <div id="f-weekdays-wrap" class="field">
+            <div class="weekdays-head">
+              <span>选择星期</span>
+              <div class="quick-days">
+                <button type="button" class="link-btn" data-days="1,2,3,4,5">工作日</button>
+                <button type="button" class="link-btn" data-days="0,1,2,3,4">周日至周四</button>
+                <button type="button" class="link-btn" data-days="0,6">周末</button>
+              </div>
+            </div>
+            <div id="f-weekdays" class="day-pills">
+              <button type="button" class="day-pill" data-day="1">一</button>
+              <button type="button" class="day-pill" data-day="2">二</button>
+              <button type="button" class="day-pill" data-day="3">三</button>
+              <button type="button" class="day-pill" data-day="4">四</button>
+              <button type="button" class="day-pill" data-day="5">五</button>
+              <button type="button" class="day-pill" data-day="6">六</button>
+              <button type="button" class="day-pill" data-day="0">日</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>执行动作</span>
+            <div class="seg-track">
+              <button type="button" class="seg-btn active" id="f-act-on">开机并设定</button>
+              <button type="button" class="seg-btn" id="f-act-off">仅关机</button>
+            </div>
+          </div>
+
+          <div id="f-on-options" class="params-panel stack-sm">
+            <input id="f-mode" type="hidden" value="heat">
+            <input id="f-temp" type="hidden" value="25">
+            <input id="f-speed" type="hidden" value="auto">
+
+            <div id="f-mode-pills" class="mini-mode-grid">
+              <button type="button" class="mini-pill" data-fmode="heat"><svg class="ic ic-xs"><use href="/assets/icons.svg#ic-flame"/></svg><span>制热</span></button>
+              <button type="button" class="mini-pill" data-fmode="cool"><svg class="ic ic-xs"><use href="/assets/icons.svg#ic-snowflake"/></svg><span>制冷</span></button>
+              <button type="button" class="mini-pill" data-fmode="auto"><svg class="ic ic-xs"><use href="/assets/icons.svg#ic-sparkles"/></svg><span>自动</span></button>
+              <button type="button" class="mini-pill" data-fmode="dry"><svg class="ic ic-xs"><use href="/assets/icons.svg#ic-droplet"/></svg><span>除湿</span></button>
+              <button type="button" class="mini-pill" data-fmode="fan"><svg class="ic ic-xs"><use href="/assets/icons.svg#ic-wind"/></svg><span>送风</span></button>
+            </div>
+
+            <div class="param-temp-speed">
+              <div class="mini-stepper">
+                <button id="f-temp-down" type="button" class="mini-step-btn" aria-label="降低目标温度">−</button>
+                <span id="f-temp-display" class="mini-temp-val tabular">25°C</span>
+                <button id="f-temp-up" type="button" class="mini-step-btn" aria-label="升高目标温度">+</button>
+              </div>
+              <div id="f-speed-pills" class="mini-speed-grid">
+                <button type="button" class="mini-sp" data-fspeed="auto">自动</button>
+                <button type="button" class="mini-sp" data-fspeed="silent">静音</button>
+                <button type="button" class="mini-sp" data-fspeed="low">低</button>
+                <button type="button" class="mini-sp" data-fspeed="medium">中</button>
+                <button type="button" class="mini-sp" data-fspeed="high">高</button>
+              </div>
+            </div>
+
+            <div class="mini-feat-grid">
+              <label class="feat-chip" data-kind="heat">
+                <input id="f-heating" type="checkbox">
+                <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-sun"/></svg>
+                <span>电辅热</span>
+              </label>
+              <label class="feat-chip">
+                <input id="f-swing" type="checkbox">
+                <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-swing"/></svg>
+                <span>上下扫风</span>
+              </label>
+              <label class="feat-chip">
+                <input id="f-strong" type="checkbox">
+                <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-bolt"/></svg>
+                <span>强力模式</span>
+              </label>
+            </div>
+          </div>
+
+          <details class="adv-box">
+            <summary class="adv-summary">
+              <span id="adv-summary-text" class="muted xs">高级重试容错 · 留空使用全局默认</span>
+              <svg class="ic ic-xs tertiary adv-chevron"><use href="/assets/icons.svg#ic-chevron-right"/></svg>
+            </summary>
+            <div class="grid-2 adv-grid">
+              <label class="field">
+                <span>重试窗口</span>
+                <div class="input-unit">
+                  <input id="f-window" type="number" min="60" max="7200" placeholder="默认 600">
+                  <span class="unit-sfx">秒</span>
+                </div>
+              </label>
+              <label class="field">
+                <span>重试间隔</span>
+                <div class="input-unit">
+                  <input id="f-interval" type="number" min="10" max="300" placeholder="默认 30">
+                  <span class="unit-sfx">秒</span>
+                </div>
+              </label>
+            </div>
+          </details>
+
+          <p id="modal-err" class="err-text" hidden></p>
+        </div>
+
+        <div class="sheet-footer">
+          <button id="btn-modal-cancel" class="btn ghost" type="button">取消</button>
+          <button id="btn-modal-save" class="btn primary flex-1" type="submit">保存定时任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM COUNTDOWN MODAL -->
+  <div id="countdown-modal" class="sheet-backdrop" hidden>
+    <div class="sheet sheet-sm" role="dialog" aria-modal="true" aria-labelledby="cd-title">
+      <div class="sheet-handle-wrap" aria-hidden="true"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="cd-title">自定义延时关机</h2>
+        <button id="btn-cd-close" class="circle-btn sm elevated" type="button" aria-label="关闭">
+          <svg class="ic ic-xs"><use href="/assets/icons.svg#ic-close"/></svg>
+        </button>
+      </div>
+      <form id="countdown-form" class="sheet-form">
+        <div class="sheet-body stack-md">
+          <div class="cd-quick-row">
+            <button type="button" class="quick-chip cd-preset" data-mins="30">30 分钟</button>
+            <button type="button" class="quick-chip cd-preset" data-mins="45">45 分钟</button>
+            <button type="button" class="quick-chip cd-preset" data-mins="90">90 分钟</button>
+            <button type="button" class="quick-chip cd-preset" data-mins="240">4 小时</button>
+          </div>
+          <label class="field">
+            <span>多少分钟后关闭空调？</span>
+            <div class="input-unit">
+              <input id="cd-minutes" type="number" min="5" max="720" value="90" required>
+              <span class="unit-sfx">分钟</span>
+            </div>
+          </label>
+        </div>
+        <div class="sheet-footer">
+          <button id="btn-cd-cancel" class="btn ghost" type="button">取消</button>
+          <button class="btn primary flex-1" type="submit">创建延时关机</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRM DIALOG -->
+  <div id="confirm-modal" class="dialog-backdrop" hidden>
+    <div class="dialog card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+      <div id="confirm-icon-wrap" class="icon-circle danger-circle">
+        <svg class="ic ic-lg"><use id="confirm-icon" href="/assets/icons.svg#ic-trash"/></svg>
+      </div>
+      <div class="dialog-texts">
+        <h3 id="confirm-title">确认操作？</h3>
+        <p id="confirm-desc" class="muted xs"></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="btn-confirm-cancel" class="btn ghost flex-1" type="button">取消</button>
+        <button id="btn-confirm-ok" class="btn danger flex-1" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <svg class="ic ic-xs toast-ic"><use id="toast-icon" href="/assets/icons.svg#ic-check"/></svg>
+    <span id="toast-text"></span>
+  </div>
+{{end}}

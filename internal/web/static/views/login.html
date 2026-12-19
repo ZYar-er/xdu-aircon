@@ -1,0 +1,21 @@
+{{define "view-login"}}
+    <main id="login-view" class="login-wrap" hidden>
+      <section class="card login-card stack-md">
+        <div class="login-head">
+          <div class="icon-circle accent-circle">
+            <svg class="ic ic-lg"><use href="/assets/icons.svg#ic-lock"/></svg>
+          </div>
+          <h1>解锁 xdu-aircon</h1>
+          <p class="muted xs">已启用访问密码保护，请输入管理密码继续。</p>
+        </div>
+        <form id="login-form" class="stack-md">
+          <label class="field">
+            <span>管理密码</span>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="请输入管理密码" required>
+          </label>
+          <p id="login-error" class="err-text" hidden></p>
+          <button class="btn primary full lg" type="submit">登录控制台</button>
+        </form>
+      </section>
+    </main>
+{{end}}

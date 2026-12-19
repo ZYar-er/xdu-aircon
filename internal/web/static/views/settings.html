@@ -1,0 +1,131 @@
+{{define "view-settings"}}
+      <section id="tab-settings" class="tab-panel stack-md" hidden>
+        <section class="card stack-md">
+          <div class="card-head">
+            <div class="card-title">
+              <svg class="ic ic-sm accent-ic"><use href="/assets/icons.svg#ic-qr"/></svg>
+              <h2>设备绑定 (IMEI)</h2>
+            </div>
+            <span id="imei-status-badge" class="badge neutral">未绑定</span>
+          </div>
+          <label class="field">
+            <span>空调 15 位 IMEI（可直接粘贴微信扫码得到的链接）</span>
+            <div class="input-row">
+              <input id="set-imei" type="text" inputmode="text" autocomplete="off">
+              <button id="btn-test-imei" class="btn ghost" type="button">测试连通</button>
+            </div>
+          </label>
+          <div id="qr-upload-row" class="qr-stack" hidden>
+            <input id="qr-camera-input" type="file" accept="image/*" capture="environment" hidden>
+            <input id="qr-file-input" type="file" accept="image/*" hidden>
+            <div class="qr-btn-grid">
+              <button id="btn-qr-camera" class="btn ghost qr-btn" type="button" hidden>
+                <svg class="ic ic-sm accent-ic"><use href="/assets/icons.svg#ic-camera"/></svg>
+                <span>拍照</span>
+              </button>
+              <button id="btn-qr-upload" class="btn ghost qr-btn" type="button">
+                <svg class="ic ic-sm accent-ic"><use href="/assets/icons.svg#ic-qr"/></svg>
+                <span id="btn-qr-upload-txt">选图识别二维码</span>
+              </button>
+            </div>
+          </div>
+          <div id="test-result" class="test-box" hidden></div>
+        </section>
+
+        <section class="card stack-md">
+          <div class="card-head">
+            <h2>调度与断电容错</h2>
+            <span id="settings-dirty-badge" class="badge warn" hidden>未保存</span>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>路由器时区</span>
+              <input id="set-tz" type="text" list="tz-presets" placeholder="Asia/Shanghai">
+              <datalist id="tz-presets">
+                <option value="Asia/Shanghai">
+                <option value="UTC+8">
+                <option value="UTC">
+              </datalist>
+            </label>
+            <label class="field">
+              <span>上报有效期</span>
+              <div class="input-unit">
+                <input id="set-stale" type="number" min="60" max="3600" step="30">
+                <span class="unit-sfx">秒</span>
+              </div>
+            </label>
+            <label class="field">
+              <span>默认重试窗口</span>
+              <div class="input-unit">
+                <input id="set-window" type="number" min="60" max="7200" step="60">
+                <span class="unit-sfx">秒</span>
+              </div>
+            </label>
+            <label class="field">
+              <span>默认重试间隔</span>
+              <div class="input-unit">
+                <input id="set-interval" type="number" min="10" max="300" step="5">
+                <span class="unit-sfx">秒</span>
+              </div>
+            </label>
+          </div>
+          <div class="row-end">
+            <button id="btn-save-settings" class="btn primary" type="button">保存设备与策略</button>
+          </div>
+        </section>
+
+        <section class="card stack-md">
+          <div class="card-head">
+            <div class="card-title">
+              <svg class="ic ic-sm muted"><use href="/assets/icons.svg#ic-lock"/></svg>
+              <h2>访问密码保护</h2>
+            </div>
+            <span id="pw-status-badge" class="badge neutral">--</span>
+          </div>
+          <div class="input-row">
+            <input id="set-password" type="password" minlength="4" maxlength="128" placeholder="输入 4 位以上新密码（留空不改）" autocomplete="new-password">
+            <button id="btn-save-pw" class="btn ghost" type="button">设置</button>
+            <button id="btn-clear-pw" class="btn danger-ghost" type="button" hidden>关闭密码</button>
+          </div>
+        </section>
+
+        <section class="card stack-sm">
+          <h2>关于</h2>
+          <p class="muted xs about-desc">xdu-aircon — 面向 OpenWrt 与 Linux 的西电宿舍空调定时调度与轻量控制服务。</p>
+          <div class="kv-list xs">
+            <div class="kv-row">
+              <span class="muted">版本与构建</span>
+              <span id="info-version" class="tabular">--</span>
+            </div>
+            <div class="kv-row">
+              <span class="muted">二维码解码</span>
+              <span id="info-qr">--</span>
+            </div>
+            <div class="kv-row">
+              <span class="muted">路由器时间</span>
+              <span id="info-time" class="tabular">--</span>
+            </div>
+            <div class="kv-row">
+              <span class="muted">项目仓库</span>
+              <a class="ext-link" href="https://github.com/ZYar-er/xdu-aircon" target="_blank" rel="noopener noreferrer">ZYar-er/xdu-aircon</a>
+            </div>
+            <div class="kv-row">
+              <span class="muted">构建提交</span>
+              <span id="about-commit" class="tabular">--</span>
+            </div>
+            <div class="kv-row">
+              <span class="muted">开源协议</span>
+              <span class="kv-val-right">MIT（协议与二维码沿用 MPL-2.0）</span>
+            </div>
+            <div class="kv-row">
+              <span class="muted">参考致谢</span>
+              <span class="about-links">
+                <a class="ext-link" href="https://github.com/BenderBlog/traintime_pda" target="_blank" rel="noopener noreferrer">traintime_pda</a>
+                <span class="muted">·</span>
+                <a class="ext-link" href="https://github.com/zjc1772665101-source/xdyou-ac-server" target="_blank" rel="noopener noreferrer">xdyou-ac-server</a>
+              </span>
+            </div>
+          </div>
+        </section>
+      </section>
+{{end}}

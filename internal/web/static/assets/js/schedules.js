@@ -1,5 +1,5 @@
 import {
-  $, state, api, esc, MODE_LABEL, SPEED_LABEL, DAY_NAMES,
+  $, state, api, esc, MODE_LABEL, formatSpeedLabel, DAY_NAMES,
   iconHref, showToast, askConfirm,
 } from "./core.js";
 import { routerNowUnix, formatRouterTS, formatSmartDayTime, formatRel } from "./clock.js";
@@ -17,7 +17,7 @@ function actionTags(act) {
   } else if (act.power === true) {
     tags.push({ text: "开机", cls: "" });
   }
-  if (act.speed) tags.push({ text: `${SPEED_LABEL[act.speed] || act.speed}风`, cls: "" });
+  if (act.speed) tags.push({ text: formatSpeedLabel(act.speed), cls: "" });
   if (act.heating) tags.push({ text: "电辅热", cls: "" });
   if (act.swing) tags.push({ text: "扫风", cls: "" });
   if (act.strong) tags.push({ text: "强力", cls: "" });
@@ -29,7 +29,7 @@ function actionSummaryText(act) {
   if (act.power === false) return "关机";
   const parts = ["开机"];
   if (act.mode) parts.push(`${MODE_LABEL[act.mode] || act.mode}${act.temperature && act.mode !== "fan" ? " " + act.temperature + "°C" : ""}`);
-  if (act.speed) parts.push(`${SPEED_LABEL[act.speed] || act.speed}风`);
+  if (act.speed) parts.push(formatSpeedLabel(act.speed));
   if (act.heating) parts.push("电辅热");
   if (act.swing) parts.push("扫风");
   if (act.strong) parts.push("强力");

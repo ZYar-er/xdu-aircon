@@ -1,5 +1,5 @@
 import {
-  $, state, api, MODE_LABEL, MODE_ICON, SPEED_LABEL,
+  $, state, api, MODE_LABEL, MODE_ICON, formatSpeedLabel,
   iconHref, setUseIcon, showToast,
 } from "./core.js";
 import { setClimateMood } from "./theme.js";
@@ -63,7 +63,7 @@ export function renderStatus() {
   }
 
   const modeTxt = MODE_LABEL[snap.mode] || snap.mode;
-  const speedTxt = `${SPEED_LABEL[snap.speed] || snap.speed}风`;
+  const speedTxt = formatSpeedLabel(snap.speed);
   const indoor = snap.indoor_temperature != null ? `${snap.indoor_temperature}°C` : "--";
   const repTime = snap.device_timestamp ? formatRouterTS(snap.device_timestamp, "mdhm") : "--";
   const kwh = snap.energy_kwh != null ? ` · 累计 ${snap.energy_kwh.toFixed(1)} kWh` : "";

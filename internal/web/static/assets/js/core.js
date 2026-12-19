@@ -10,6 +10,10 @@ export const MODE_ICON = {
   auto: iconHref("ic-sparkles"),
 };
 export const SPEED_LABEL = { auto: "自动", silent: "静音", low: "低风", medium: "中风", high: "高风" };
+export function formatSpeedLabel(speed) {
+  const label = SPEED_LABEL[speed] || speed;
+  return label && !label.endsWith("风") ? `${label}风` : label;
+}
 export const DAY_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
 export const $ = (id) => document.getElementById(id);

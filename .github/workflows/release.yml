@@ -12,14 +12,14 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: "1.24"
           cache: false
       - name: Cache Go build
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/go-build
           key: ${{ runner.os }}-go-${{ steps.go.outputs.go-version }}-${{ hashFiles('go.mod', 'cmd/**/*.go', 'internal/**/*.go') }}
@@ -27,12 +27,14 @@ jobs:
             ${{ runner.os }}-go-${{ steps.go.outputs.go-version }}-
       - name: Check JS and shell syntax
         run: |
-          node --check internal/web/static/assets/app.js
+          while IFS= read -r -d '' f; do
+            node --check "$f"
+          done < <(find internal/web/static/assets -type f -name '*.js' -print0 | sort -z)
           bash -n deploy/install.sh deploy/openwrt/*.sh
       - name: Run tests
         run: make test
       - name: Cache apk-tools v3
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/apk-tools
           key: ${{ runner.os }}-${{ runner.arch }}-apk-tools-${{ hashFiles('deploy/openwrt/install-apk-tools.sh') }}
@@ -54,7 +56,7 @@ jobs:
           (cd dist && sha256sum xdu-aircon* > SHA256SUMS.txt)
           ls -lh dist/
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: |

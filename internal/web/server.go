@@ -1,10 +1,11 @@
 package web
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"io"
-	"io/fs"
 	"mime"
 	"net/http"
 	"path"
@@ -599,6 +600,33 @@ func staticContentType(rel string) string {
 	}
 }
 
+func acceptsGzip(header string) bool {
+	for _, part := range strings.Split(header, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		enc := part
+		qZero := false
+		if semi := strings.IndexByte(part, ';'); semi >= 0 {
+			enc = strings.TrimSpace(part[:semi])
+			for _, param := range strings.Split(part[semi+1:], ";") {
+				param = strings.TrimSpace(param)
+				if strings.HasPrefix(strings.ToLower(param), "q=") {
+					val := strings.TrimSpace(param[2:])
+					if val == "0" || val == "0.0" || val == "0.00" || val == "0.000" {
+						qZero = true
+					}
+				}
+			}
+		}
+		if strings.EqualFold(enc, "gzip") && !qZero {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 	p := path.Clean("/" + r.URL.Path)
 	if p == "/" {
@@ -606,17 +634,8 @@ func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 	}
 	rel := strings.TrimPrefix(p, "/")
 
-	var data []byte
-	if rel == "index.html" {
-		data = static.IndexHTML
-	} else if strings.HasPrefix(rel, "assets/") {
-		var err error
-		data, err = fs.ReadFile(static.FS, rel)
-		if err != nil {
-			http.NotFound(w, r)
-			return
-		}
-	} else {
+	data, gzipped, ok := static.Read(rel)
+	if !ok {
 		http.NotFound(w, r)
 		return
 	}
@@ -626,5 +645,22 @@ func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if gzipped {
+		w.Header().Add("Vary", "Accept-Encoding")
+		if acceptsGzip(r.Header.Get("Accept-Encoding")) {
+			w.Header().Set("Content-Encoding", "gzip")
+			w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+			_, _ = w.Write(data)
+			return
+		}
+		gr, err := gzip.NewReader(bytes.NewReader(data))
+		if err != nil {
+			http.Error(w, "internal static decode error", http.StatusInternalServerError)
+			return
+		}
+		defer gr.Close()
+		_, _ = io.Copy(w, gr)
+		return
+	}
 	_, _ = w.Write(data)
 }

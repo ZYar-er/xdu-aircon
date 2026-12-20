@@ -84,6 +84,8 @@ if [ "$IS_OPENWRT" -eq 1 ]; then
 AIRCON_LISTEN=":8080"
 AIRCON_DATA_DIR="/etc/xdu-aircon"
 AIRCON_TZ="Asia/Shanghai"
+GOGC="20"
+GOMEMLIMIT="16MiB"
 EOF
   fi
   if [ ! -f /etc/init.d/xdu-aircon ]; then
@@ -98,10 +100,15 @@ start_service() {
 	AIRCON_LISTEN=":8080"
 	AIRCON_DATA_DIR="/etc/xdu-aircon"
 	AIRCON_TZ="Asia/Shanghai"
+	GOGC="20"
+	GOMEMLIMIT="16MiB"
 	[ -f "$ENV_FILE" ] && . "$ENV_FILE"
 	mkdir -p "$AIRCON_DATA_DIR"
 	procd_open_instance
 	procd_set_param command "$PROG" -listen "$AIRCON_LISTEN" -data "$AIRCON_DATA_DIR" -tz "$AIRCON_TZ"
+	procd_set_param env AIRCON_LISTEN="$AIRCON_LISTEN" AIRCON_DATA_DIR="$AIRCON_DATA_DIR" AIRCON_TZ="$AIRCON_TZ"
+	[ -n "$GOGC" ] && procd_append_param env GOGC="$GOGC"
+	[ -n "$GOMEMLIMIT" ] && procd_append_param env GOMEMLIMIT="$GOMEMLIMIT"
 	procd_set_param respawn "${respawn_threshold:-3600}" "${respawn_timeout:-5}" "${respawn_retry:-5}"
 	procd_set_param stdout 1
 	procd_set_param stderr 1

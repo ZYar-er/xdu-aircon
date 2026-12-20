@@ -74,11 +74,11 @@ EOF
 
   printf "2.0\n" > "$work/debian-binary"
 
-  tar --format=ustar --numeric-owner --owner=0 --group=0 -C "$work/control" -czf "$work/control.tar.gz" .
-  tar --format=ustar --numeric-owner --owner=0 --group=0 -C "$work/data" -czf "$work/data.tar.gz" .
+  GZIP=-9 tar --format=ustar --numeric-owner --owner=0 --group=0 -C "$work/control" -czf "$work/control.tar.gz" .
+  GZIP=-9 tar --format=ustar --numeric-owner --owner=0 --group=0 -C "$work/data" -czf "$work/data.tar.gz" .
 
   local out_ipk="${DIST_DIR}/xdu-aircon_${PKG_VER}_${opkg_arch}.ipk"
-  tar --format=ustar --numeric-owner --owner=0 --group=0 -C "$work" -czf "$out_ipk" ./debian-binary ./control.tar.gz ./data.tar.gz
+  GZIP=-9 tar --format=ustar --numeric-owner --owner=0 --group=0 -C "$work" -czf "$out_ipk" ./debian-binary ./control.tar.gz ./data.tar.gz
 
   rm -rf "$work"
   trap - RETURN

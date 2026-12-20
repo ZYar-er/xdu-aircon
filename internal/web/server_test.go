@@ -2,8 +2,10 @@ package web
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -116,10 +118,51 @@ func doReq(t *testing.T, h http.Handler, method, path string, body any, cookies 
 func TestStaticAndMetaAndHealth(t *testing.T) {
 	env := newTestEnv(t)
 
-	for _, path := range []string{"/", "/assets/app.css", "/assets/app.js", "/assets/favicon.svg"} {
-		rec := doReq(t, env.srv, "GET", path, nil, nil, false, "")
+	for _, p := range []string{"/", "/assets/app.css", "/assets/app.js", "/assets/favicon.svg"} {
+		rec := doReq(t, env.srv, "GET", p, nil, nil, false, "")
 		if rec.Code != http.StatusOK {
-			t.Fatalf("GET %s expected 200, got %d", path, rec.Code)
+			t.Fatalf("GET %s expected 200, got %d", p, rec.Code)
+		}
+		if rec.Header().Get("Content-Encoding") != "" {
+			t.Fatalf("GET %s without Accept-Encoding should not be gzip-encoded", p)
+		}
+		if p == "/" && !strings.Contains(rec.Body.String(), "xdu-aircon") {
+			t.Fatalf("GET / expected readable HTML body")
+		}
+		if p == "/assets/app.css" && len(rec.Body.Bytes()) == 0 {
+			t.Fatalf("GET /assets/app.css returned empty body")
+		}
+
+		// With Accept-Encoding: gzip
+		req := httptest.NewRequest("GET", p, nil)
+		req.Header.Set("Accept-Encoding", "gzip, deflate")
+		gzRec := httptest.NewRecorder()
+		env.srv.ServeHTTP(gzRec, req)
+		if gzRec.Code != http.StatusOK {
+			t.Fatalf("GET %s (gzip) expected 200, got %d", p, gzRec.Code)
+		}
+		if gzRec.Header().Get("Content-Encoding") == "gzip" {
+			gr, err := gzip.NewReader(bytes.NewReader(gzRec.Body.Bytes()))
+			if err != nil {
+				t.Fatalf("GET %s invalid gzip payload: %v", p, err)
+			}
+			plain, err := io.ReadAll(gr)
+			_ = gr.Close()
+			if err != nil {
+				t.Fatalf("GET %s gzip read error: %v", p, err)
+			}
+			if !bytes.Equal(plain, rec.Body.Bytes()) {
+				t.Fatalf("GET %s gunzipped body differs from plain fallback", p)
+			}
+		}
+
+		// With Accept-Encoding: gzip;q=0 -> must NOT return gzip
+		reqNoGz := httptest.NewRequest("GET", p, nil)
+		reqNoGz.Header.Set("Accept-Encoding", "gzip;q=0")
+		noGzRec := httptest.NewRecorder()
+		env.srv.ServeHTTP(noGzRec, reqNoGz)
+		if noGzRec.Code != http.StatusOK || noGzRec.Header().Get("Content-Encoding") != "" {
+			t.Fatalf("GET %s with gzip;q=0 expected plain 200, got %d encoding=%q", p, noGzRec.Code, noGzRec.Header().Get("Content-Encoding"))
 		}
 	}
 	if rec := doReq(t, env.srv, "GET", "/healthz", nil, nil, false, ""); rec.Code != http.StatusNoContent {

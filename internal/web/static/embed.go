@@ -1,26 +1,39 @@
+//go:build !embedgzip
+
 package static
 
 import (
-	"bytes"
 	"embed"
 	"fmt"
-	"text/template"
+	"io/fs"
+	"strings"
 )
 
 //go:embed index.html views/*.html assets
-var FS embed.FS
+var rawFS embed.FS
 
-// IndexHTML holds the pre-assembled index.html rendered from index.html and views/*.html.
-var IndexHTML []byte
+var indexHTML []byte
 
 func init() {
-	tmpl, err := template.ParseFS(FS, "index.html", "views/*.html")
+	var err error
+	indexHTML, err = AssembleIndexHTML(rawFS)
 	if err != nil {
-		panic(fmt.Sprintf("parse web templates: %v", err))
+		panic(fmt.Sprintf("assemble index.html: %v", err))
 	}
-	var buf bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&buf, "index.html", nil); err != nil {
-		panic(fmt.Sprintf("render index.html: %v", err))
+}
+
+// Read returns the payload for a static web asset.
+// In default builds assets are served uncompressed directly from source files.
+func Read(rel string) (data []byte, gzipped bool, ok bool) {
+	if rel == "index.html" {
+		return indexHTML, false, true
 	}
-	IndexHTML = buf.Bytes()
+	if !strings.HasPrefix(rel, "assets/") {
+		return nil, false, false
+	}
+	b, err := fs.ReadFile(rawFS, rel)
+	if err != nil {
+		return nil, false, false
+	}
+	return b, false, true
 }

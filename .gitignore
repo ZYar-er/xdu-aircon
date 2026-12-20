@@ -1,4 +1,5 @@
 dist/
+internal/web/static/dist/
 data/
 *.ipk
 *.apk

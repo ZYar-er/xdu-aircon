@@ -10,7 +10,8 @@ COPY internal ./internal
 ARG VERSION=docker
 ARG COMMIT=none
 
-RUN CGO_ENABLED=0 go build -trimpath \
+RUN go generate ./internal/web/static && \
+    CGO_ENABLED=0 go build -tags embedgzip -trimpath \
     -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}" \
     -o /out/xdu-aircon ./cmd/xdu-aircon
 

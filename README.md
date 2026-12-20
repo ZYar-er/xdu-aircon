@@ -40,8 +40,8 @@
   - 每 10 秒基于单调时钟唤醒并缓存时区解析，平时零磁盘读、零网络请求；开机默认提供 20 秒 NTP 校时宽限期（检测到校时跳变即刻解除），避免 OpenWrt 冷启动或 `sysfixtime` 导致误判，仍在重试窗口（默认 10 分钟、每 30 秒重试）内时自动补跑并按上游协议顺序下发 + 回读确认。
   - 仅在配置修改或任务结束时原子写入单个 `config.json`，最大限度减少对 OpenWrt Flash 的擦写损耗。
 - **两个构建版本**：
-  - **OpenWrt 精简版（`lite`，`-tags lite`）**：裁剪图像解码库以压低二进制体积，支持直接填写 IMEI、粘贴扫码链接以及浏览器原生 `BarcodeDetector`。
-  - **通用 Linux 完整版（`full`）**：额外内置基于 `traintime_pda` PR #209 移植的纯 Go **模板二维码识别器**，可在网页端直接拍照或上传模糊/带 Logo 的机身二维码贴纸进行识别。
+  - **OpenWrt 精简版（`lite`，`-tags lite,nethttpomithttp2,embedgzip`）**：遵循 OpenWrt 打包规范默认不使用 UPX（避免破坏 SquashFS/UBIFS 压缩并增加常驻 RAM），而是通过裁剪图像解码库、HTTP/2 协议栈、合并并预 gzip 内嵌前端以及在 `procd` 中默认配置 `GOGC=20`、`GOMEMLIMIT=16MiB` 来同时压低闪存与内存占用；支持直接填写 IMEI、粘贴扫码链接以及浏览器原生 `BarcodeDetector`。
+  - **通用 Linux 完整版（`full`，`-tags embedgzip`）**：额外内置基于 `traintime_pda` PR #209 移植的纯 Go **模板二维码识别器**，可在网页端直接拍照或上传模糊/带 Logo 的机身二维码贴纸进行识别。
 - **访问控制**：默认局域网免密直连；在设置中配置管理密码后自动启用 `HttpOnly + SameSite=Strict` 签名 Cookie、CSRF 校验与登录防爆破限流。
 
 ---
@@ -137,7 +137,7 @@ make test
 make build
 make build-lite
 
-# 交叉编译全架构产物到 dist/（可选 UPX=1 压缩体积）
+# 交叉编译全架构产物到 dist/（默认遵循 OpenWrt 规范不用 UPX；极端小闪存可手动传 UPX=1）
 make build-all
 
 # 生成 OpenWrt .ipk 与 .apk 安装包到 dist/
@@ -156,6 +156,7 @@ make packages   # 同时生成全部 .ipk 与 .apk
 | `-startup-grace` | `AIRCON_STARTUP_GRACE_SEC` | `20` | 启动后等待 NTP 校时稳定的宽限秒数（`<=0` 关闭） |
 | `-reset-password` | — | `false` | 清除已保存的密码后退出 |
 | `-version` | — | `false` | 打印版本与构建类型后退出 |
+| — | `GOGC` / `GOMEMLIMIT` | OpenWrt 默认 `20` / `16MiB` | 控制路由器下 Go 运行时 GC 频率与内存软上限，可在 `/etc/xdu-aircon/env` 调整或置空恢复默认 |
 
 ### 外部调用提示
 

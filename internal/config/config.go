@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -38,11 +37,84 @@ const (
 	OnceRunAtLayout         = "2006-01-02T15:04"
 )
 
-var (
-	ErrScheduleNotFound = errors.New("定时任务不存在")
-	clockRe             = regexp.MustCompile(`^([01][0-9]|2[0-3]):([0-5][0-9])$`)
-	utcOffsetRe         = regexp.MustCompile(`^(?:UTC|GMT)?([+-])(\d{1,2})(?::?(\d{2}))?$`)
-)
+var ErrScheduleNotFound = errors.New("定时任务不存在")
+
+func isASCIIDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+func isValidClock(s string) bool {
+	if len(s) != 5 || s[2] != ':' {
+		return false
+	}
+	h1, h2, m1, m2 := s[0], s[1], s[3], s[4]
+	if h1 < '0' || h1 > '2' || h2 < '0' || h2 > '9' || m1 < '0' || m1 > '5' || m2 < '0' || m2 > '9' {
+		return false
+	}
+	return !(h1 == '2' && h2 > '3')
+}
+
+func parseUTCOffset(tz string) (int, bool) {
+	s := strings.ToUpper(tz)
+	if strings.HasPrefix(s, "UTC") || strings.HasPrefix(s, "GMT") {
+		s = s[3:]
+	}
+	if len(s) < 2 || (s[0] != '+' && s[0] != '-') {
+		return 0, false
+	}
+	sign := 1
+	if s[0] == '-' {
+		sign = -1
+	}
+	rest := s[1:]
+	var hourStr, minStr string
+	if colon := strings.IndexByte(rest, ':'); colon >= 0 {
+		hourStr = rest[:colon]
+		minStr = rest[colon+1:]
+		if len(hourStr) < 1 || len(hourStr) > 2 || len(minStr) != 2 {
+			return 0, false
+		}
+		if !isASCIIDigits(hourStr) || !isASCIIDigits(minStr) {
+			return 0, false
+		}
+	} else {
+		if !isASCIIDigits(rest) {
+			return 0, false
+		}
+		switch len(rest) {
+		case 1, 2:
+			hourStr = rest
+		case 3:
+			hourStr = rest[:1]
+			minStr = rest[1:]
+		case 4:
+			hourStr = rest[:2]
+			minStr = rest[2:]
+		default:
+			return 0, false
+		}
+	}
+	hours, err := strconv.Atoi(hourStr)
+	if err != nil || hours > 14 {
+		return 0, false
+	}
+	mins := 0
+	if minStr != "" {
+		mins, err = strconv.Atoi(minStr)
+		if err != nil || mins >= 60 {
+			return 0, false
+		}
+	}
+	return sign * (hours*3600 + mins*60), true
+}
 
 type RunRecord struct {
 	Slot       string `json:"slot"`
@@ -159,21 +231,8 @@ func resolveLocationUncached(tz string) (*time.Location, string, error) {
 	if loc, err := time.LoadLocation(tz); err == nil {
 		return loc, tz, nil
 	}
-	if m := utcOffsetRe.FindStringSubmatch(strings.ToUpper(tz)); m != nil {
-		hours, err := strconv.Atoi(m[2])
-		if err == nil && hours <= 14 {
-			mins := 0
-			if m[3] != "" {
-				mins, _ = strconv.Atoi(m[3])
-			}
-			if mins < 60 {
-				offset := hours*3600 + mins*60
-				if m[1] == "-" {
-					offset = -offset
-				}
-				return time.FixedZone(tz, offset), tz, nil
-			}
-		}
+	if offset, ok := parseUTCOffset(tz); ok {
+		return time.FixedZone(tz, offset), tz, nil
 	}
 	return nil, "", fmt.Errorf("无效的时区: %q", tz)
 }
@@ -274,13 +333,13 @@ func ValidateAndNormalizeSchedule(s *Schedule, loc *time.Location) error {
 
 	switch s.Kind {
 	case "daily":
-		if !clockRe.MatchString(s.Clock) {
+		if !isValidClock(s.Clock) {
 			return errors.New("时间格式必须为 HH:MM（例如 06:30）")
 		}
 		s.Weekdays = nil
 		s.RunAt = ""
 	case "weekly":
-		if !clockRe.MatchString(s.Clock) {
+		if !isValidClock(s.Clock) {
 			return errors.New("时间格式必须为 HH:MM（例如 06:30）")
 		}
 		if len(s.Weekdays) == 0 {

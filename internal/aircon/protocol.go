@@ -14,7 +14,6 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -29,8 +28,6 @@ const (
 	requestTimeout = 12 * time.Second
 )
 
-var imeiDigitsRe = regexp.MustCompile(`[0-9]{15,}`)
-
 type DeviceError struct {
 	Message string
 }
@@ -39,9 +36,40 @@ func (e *DeviceError) Error() string {
 	return e.Message
 }
 
+func redactLongDigits(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		if s[i] >= '0' && s[i] <= '9' {
+			j := i + 1
+			for j < len(s) && s[j] >= '0' && s[j] <= '9' {
+				j++
+			}
+			if j-i >= 15 {
+				if b.Len() == 0 {
+					b.Grow(len(s))
+					b.WriteString(s[:i])
+				}
+				b.WriteString("[已隐藏]")
+			} else if b.Len() > 0 {
+				b.WriteString(s[i:j])
+			}
+			i = j
+			continue
+		}
+		if b.Len() > 0 {
+			b.WriteByte(s[i])
+		}
+		i++
+	}
+	if b.Len() == 0 {
+		return s
+	}
+	return b.String()
+}
+
 func SafeText(s string) string {
 	collapsed := strings.Join(strings.Fields(s), " ")
-	redacted := imeiDigitsRe.ReplaceAllString(collapsed, "[已隐藏]")
+	redacted := redactLongDigits(collapsed)
 	runes := []rune(redacted)
 	if len(runes) > 160 {
 		return string(runes[:160])
